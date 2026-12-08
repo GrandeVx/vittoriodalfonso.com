@@ -1,0 +1,74 @@
+---
+title: "RoFormer: Enhanced Transformer with Rotary Position Embedding — RoPE"
+description: "RoPE inserisce la posizione ruotando query e key: preserva relazioni relative ed è diventato uno standard nelle architetture LLM moderne."
+abstract: "RoPE inserisce la posizione ruotando query e key: preserva relazioni relative ed è diventato uno standard nelle architetture LLM moderne."
+kind: "paper"
+paperYear: 2021
+sourceId: "01KZ3R4DNREQ1TKH3NY8FR2YBF"
+pdf: "/journey/papers/roformer-enhanced-transformer-with-rotary-position-embedding-rope.pdf"
+annotations: "/journey/data/roformer-enhanced-transformer-with-rotary-position-embedding-rope.json"
+sourceUrl: "https://arxiv.org/pdf/2104.09864"
+language: "en"
+date: "2026-12-08"
+order: 9
+authors: ["Yunfeng Liu","Yu Lu","Ahmed Murtadha","Shengfeng Pan","Jianlin Su","Bo Wen"]
+---
+## Why it matters
+
+RoPE inserisce la posizione ruotando query e key: preserva relazioni relative ed è diventato uno standard nelle architetture LLM moderne.
+
+## Reading notes
+
+The notes below are imported from Research. Their original Italian wording remains linked to PDF coordinates in the annotations payload.
+
+### Note · page 1
+
+> Specifically, the proposed RoPE encodes the absolute position with a rotation matrix and meanwhile incorporates the explicit relative position dependency in self-attention formulation.
+
+Utilizziamo la posizione assoluta per costruire i vettori, ma otteniamo una dipendenza dalla posizione relativa quando calcoliamo l'attention.
+
+### Note · page 2
+
+> encode relative position by multiplying the context representations with a rotation matrix with a clear theoretical interpretation.
+
+Nel Transformer originale aggiungevamo l'informazione posizionale alla rappresentazione del token.
+
+Con RoPE, invece, incorporiamo la posizione nella geometria stessa attraverso cui i token vengono confrontati.
+
+Il Transformer non deve più ricavare la distanza relativa dalla somma di due embedding posizionali: questa entra matematicamente nel prodotto scalare attraverso la differenza tra le rotazioni.
+
+È questa l'eleganza della soluzione.
+
+### Note · page 4
+
+> typically enables knowledge conveyance between tokens at different positions
+
+Invece di assegnare a ogni token un vettore che rappresenta la sua posizione assoluta, utilizzano un vettore che rappresenta la distanza rispetto al token con cui viene confrontato.
+
+### Note · page 4
+
+> Image annotation
+
+Questa è la rappresentazione della rotazione attraverso i numeri complessi. Gli autori la utilizzano per derivare matematicamente RoPE,
+
+### Note · page 4
+
+> Image annotation
+
+e^{im\theta} = \cos(m\theta) + i\sin(m\theta)
+
+### Note · page 4
+
+> Image annotation
+
+Moltiplicare un numero complesso per questo termine equivale a ruotarlo di un angolo \(m\theta\), senza modificarne la lunghezza.
+
+### Note · page 5
+
+> Image annotation
+
+Questa equazione è la dimostrazione matematica del funzionamento di RoPE: codifichiamo la posizione assoluta nei singoli vettori, ma nel momento in cui il Transformer calcola l'attention emerge naturalmente la loro posizione relativa.
+
+## Fonte
+
+[Paper originale](https://arxiv.org/pdf/2104.09864)

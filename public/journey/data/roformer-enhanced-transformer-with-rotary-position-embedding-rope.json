@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "source": "Research",
+  "sourceId": "01KZ3R4DNREQ1TKH3NY8FR2YBF",
+  "title": "RoFormer: Enhanced Transformer with Rotary Position Embedding — RoPE",
+  "pdf": "/journey/papers/roformer-enhanced-transformer-with-rotary-position-embedding-rope.pdf",
+  "annotationCount": 6,
+  "commentCount": 7,
+  "annotations": [
+    {
+      "id": "01M8CHKGNSXMC3BDHHH2GRE223",
+      "type": "text",
+      "color": "#f2c94c",
+      "content": {
+        "text": "Specifically, the proposed RoPE encodes the absolute position with a rotation matrix and meanwhile incorporates the explicit relative position dependency in self-attention formulation.",
+        "image": null
+      },
+      "position": {
+        "page": 1,
+        "boundingRect": {
+          "page": 1,
+          "x": 0.17628923766816143,
+          "y": 0.5168150162399229,
+          "width": 0.6474235500455437,
+          "height": 0.041763432644276614
+        },
+        "rects": [
+          {
+            "page": 1,
+            "x": 0.7155969730941704,
+            "y": 0.5168150162399229,
+            "width": 0.10811581461953475,
+            "height": 0.014664437006978155
+          },
+          {
+            "page": 1,
+            "x": 0.17628923766816143,
+            "y": 0.5311406911990183,
+            "width": 0.6473395788081558,
+            "height": 0.013622310389758148
+          },
+          {
+            "page": 1,
+            "x": 0.17628923766816143,
+            "y": 0.5449561384944414,
+            "width": 0.4778988141115471,
+            "height": 0.013622310389758148
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "01M8CHKN3RBG1HTXR3TX7S20AQ",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<blockquote><p><strong>Utilizziamo la posizione assoluta per costruire i vettori, ma otteniamo una dipendenza dalla posizione relativa quando calcoliamo l'attention.</strong></p></blockquote>",
+          "text": "Utilizziamo la posizione assoluta per costruire i vettori, ma otteniamo una dipendenza dalla posizione relativa quando calcoliamo l'attention.",
+          "createdAt": "2026-11-26T18:24:12.920Z",
+          "updatedAt": "2026-11-26T18:24:12.920Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-11-26T18:24:08.378Z",
+      "updatedAt": "2026-11-26T18:24:08.378Z"
+    },
+    {
+      "id": "01M8CJ4PKHNG3N77B94SPW8JVJ",
+      "type": "text",
+      "color": "#f2c94c",
+      "content": {
+        "text": "encode relative position by multiplying the context representations with a rotation matrix with a clear theoretical interpretation.",
+        "image": null
+      },
+      "position": {
+        "page": 2,
+        "boundingRect": {
+          "page": 2,
+          "x": 0.17628923766816143,
+          "y": 0.45226898404993066,
+          "width": 0.7059120349285314,
+          "height": 0.027946080645641903
+        },
+        "rects": [
+          {
+            "page": 2,
+            "x": 0.5372802734375,
+            "y": 0.45226898404993066,
+            "width": 0.34492099915919283,
+            "height": 0.014660627600554785
+          },
+          {
+            "page": 2,
+            "x": 0.17628923766816143,
+            "y": 0.46659275430581443,
+            "width": 0.4926718399663677,
+            "height": 0.013622310389758148
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "01M8CJ4T8AGB7896TQ2FXZWSTC",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Nel Transformer originale aggiungevamo l'informazione posizionale alla rappresentazione del token.</p><p>Con RoPE, invece, <strong>incorporiamo la posizione nella geometria stessa attraverso cui i token vengono confrontati.</strong></p><p>Il Transformer non deve più ricavare la distanza relativa dalla somma di due embedding posizionali: questa entra matematicamente nel prodotto scalare attraverso la differenza tra le rotazioni.</p><p>È questa l'eleganza della soluzione.</p>",
+          "text": "Nel Transformer originale aggiungevamo l'informazione posizionale alla rappresentazione del token.\n\nCon RoPE, invece, incorporiamo la posizione nella geometria stessa attraverso cui i token vengono confrontati.\n\nIl Transformer non deve più ricavare la distanza relativa dalla somma di due embedding posizionali: questa entra matematicamente nel prodotto scalare attraverso la differenza tra le rotazioni.\n\nÈ questa l'eleganza della soluzione.",
+          "createdAt": "2026-11-26T18:33:35.242Z",
+          "updatedAt": "2026-11-26T18:33:35.242Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-11-26T18:33:31.506Z",
+      "updatedAt": "2026-11-26T18:33:31.506Z"
+    },
+    {
+      "id": "01M8CJHG875KWJ27KT0DV58N41",
+      "type": "text",
+      "color": "#f2c94c",
+      "content": {
+        "text": "typically enables knowledge conveyance between tokens at different positions",
+        "image": null
+      },
+      "position": {
+        "page": 4,
+        "boundingRect": {
+          "page": 4,
+          "x": 0.11758956848772763,
+          "y": 0.4133716149020808,
+          "width": 0.7646762730106889,
+          "height": 0.028211539932680538
+        },
+        "rects": [
+          {
+            "page": 4,
+            "x": 0.5526895288994458,
+            "y": 0.4133716149020808,
+            "width": 0.3295763125989707,
+            "height": 0.014415353427172583
+          },
+          {
+            "page": 4,
+            "x": 0.11758956848772763,
+            "y": 0.42717258261933905,
+            "width": 0.17929301862195665,
+            "height": 0.014410572215422277
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "01M8CJHJ8344MZ606X25D8B29B",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Invece di assegnare a ogni token un vettore che rappresenta la sua posizione assoluta, utilizzano un vettore che rappresenta <strong>la distanza rispetto al token con cui viene confrontato</strong>.</p>",
+          "text": "Invece di assegnare a ogni token un vettore che rappresenta la sua posizione assoluta, utilizzano un vettore che rappresenta la distanza rispetto al token con cui viene confrontato.",
+          "createdAt": "2026-11-26T18:40:33.027Z",
+          "updatedAt": "2026-11-26T18:40:33.027Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-11-26T18:40:30.984Z",
+      "updatedAt": "2026-11-26T18:40:30.984Z"
+    },
+    {
+      "id": "01M8CJQ5QRSP299V0Z5MKFJTE8",
+      "type": "area",
+      "color": "#f2c94c",
+      "content": {
+        "text": null,
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQsAAAAoCAYAAADpGt9+AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAABC6ADAAQAAAABAAAAKAAAAADojbkzAAAOSElEQVR4Ae2cB5AURRfHG1QULRFzlqCimBUThRHBhKAiZhQDKsZSETGLpYJaYqpSQVEpkAJEQQmKCiUmzKWYhTLnhBEMCO97v/d9Pd/s7Ozd3O3e3i72q7q7me7XPT3/7n790lwTUXKBAgIBgYBALQg0raU+VAcEAgIBAUMgCIuwEAICAYFMCARhkQmmwBQQCAgEYRHWQEAgIJAJgSAsMsEUmAICAYEgLMIaCAgEBDIhEIRFJpgCU0AgIBCERVgDAYGAQCYEgrDIBFNgCgiUDoElS5a4v/76q3QdlqmnICzKBHR4THUj8OCDD7rZs2cX/RKjR492/fr1c4cddph7+umni+6vnB0EYVFOtMOzqhYBBMXff/9d1PinTZvmhg0b5u644w7Xv39/d9dddxXVX7kbL1vuB4bnBQSqEYGbbrqpqGEvWrTInXrqqW7UqFFu2WX/u+1effXVovosd+OK0ywWLlzo+vbt6wB3aSFOpBNPPNH9+uuvjf5KSyO+NYFaLPbvvvuuO/nkk93NN98cPearr76yjX/jjTe6jz76yF122WXupJNOcjNnznRvv/22u/TSS91pp53mnnvuuajNuHHjHL6Kvffe28rod5VVVonqq+GiQTSLr7/+2gBefvnl3eqrr+5GjBiRCQvAxJY7+OCD3XLLLZepTTUwNWvWzB144IH2Xk888USjvVsavi+99JK79dZbHWNcZpll3D///GOCumPHju7ss892Q4YMcSxsPx8IcXguv/xyt8UWW7gFCxbYxmjSpInx4Lg77rjj3P77718RU1MM9osXL3YXXHCBQyhsu+22hgdawfXXX+8uvvhit/HGG7vXX3/dDR8+3H3wwQfuoIMOcoceeqgbOnSoe/zxx91ZZ53l3njjDcNh8uTJbuWVVzZ/BQVPPfWUA+OqIj5RLzUdcsgh0qdPHznyyCOladOm8vPPP2d6hE6CHH744Zl4q5FJTxu54oorGm3oafjqySi33367rLTSSvyrAvt72223iZ6KNs5HH31UTjnlFKujfp999hHdHPLTTz9ZvQoHufPOO6V9+/bStm1bueqqq2TevHmN9o6FHlwf7FUTFPVVyNVXXy2dO3eOulZBIM8//7ysuOKK8uOPP1r5pEmTZN1115U///zT7lXAyH777Re12WqrrWTkyJF2r8JW9BCVBx54IKqvhgtX6kECHgLi3nvvlalTp8qYMWMyPeK7776TFi1ayPvvv5+JvxqZPvvsM9HTRT7//POyD782fLfZZhsTCKpdiKruOeNT7SMSFqpu59Rxo6eqzd17772XV1cpBfXFXrUxadOmja1j1aKi11GNS7p16xbdn3vuuaKmZnSv5oZcd9114tusv/76JnhgYF+0atVKEBrVRCX3Wbz88stmm+2www5OwXTHHHNMJk3roYcecrvuuqvbbLPNMvFXI9OGG27ounTp4iZMmFD24deGr2oFNiZUb91YOePDDPH08ccf+0v7q4vd7PfzzjvPbb755jl1lXRTX+yJgugBaGaValjRK82aNcvtueeeqfc//PCDe/bZZ93RRx/tjj32WOPZaaedbF/gQxk0aJCZLph91UQlFRaqgjmEBfatSmMDJysYDz/8sDvggANS2bGRsa1VW3HPPPOM2cw865FHHjGnUjmcodj777zzDpqYjZFn4syKbyQqPv30U/fNN9+kvgeFeoI7VVkL1jdURU348kzmy1NcILBRLrzwwsiDH6+D/7777rP3xYavD5VzbmvDHv8LPgg2tKd11lnH/G74b84//3xf7N566y3XtWtXu4f/ww8/dGqq2H3z5s3dBhts4NQkc2qOWxkObjVBTbCec845Tk2UqK+quSiVGvTaa6+ZPbvaaqvJqquuajYeqlkW+v3330UdUZGaFm/zxRdfyM4772w/CrLx7bXXXrLJJptIr169RCclRx2Mty3VtZ629m7qfJVOnTqZvaoagugJIXpiyBFHHCG6eARfjXrCZbfddhNs5DTCLMNM87ZuGk+py2rC1z8LP4UuWvvR+L8vNt/T8ccfL1tvvbXVYaaooLT6b7/9VphvTS6K+OtyUe65LYT9l19+aXPIurrhhhtENYacd9IIkuCbiZM3L3xZ8h5TDtzjhA+k2kyP+PhL7rNQM0JOOOGE+DNqvcbWZaGq+pbHqx5jUYkelatX2nhVqouGquxaJXneZEYNSnChEQxR77+oamnP23fffSNbdOLEiVaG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"
+      },
+      "position": {
+        "page": 4,
+        "boundingRect": {
+          "page": 4,
+          "x": 0.35462443946188343,
+          "y": 0.6879252990638003,
+          "width": 0.23973864910313902,
+          "height": 0.0279938886962552
+        },
+        "rects": []
+      },
+      "comments": [
+        {
+          "id": "01M8CJQ88J4RVVFCQESANZRRND",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Questa è la <strong>rappresentazione della rotazione attraverso i numeri complessi</strong>. Gli autori la utilizzano per derivare matematicamente RoPE,</p>",
+          "text": "Questa è la rappresentazione della rotazione attraverso i numeri complessi. Gli autori la utilizzano per derivare matematicamente RoPE,",
+          "createdAt": "2026-11-26T18:43:39.410Z",
+          "updatedAt": "2026-11-26T18:43:39.410Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-11-26T18:43:36.825Z",
+      "updatedAt": "2026-11-26T18:43:36.825Z"
+    },
+    {
+      "id": "01M8CJQD5CM0JDBZ9WPYV18PEB",
+      "type": "area",
+      "color": "#4c8dff",
+      "content": {
+        "text": null,
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAUCAYAAACaq43EAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAHqADAAQAAAABAAAAFAAAAACA8S+kAAACWElEQVRIDe1Uv2sqQRBeH1YBtUihxkKFxErQwkrSJI0EG1Erg4iCoI3E/0CwiEjyLwRRgiKCCBYKkiCoVSCVViJoYaM2/iJGcd7NQJZLovAIj6TJwN3tzOzMt/PN7ElAEPYD8ucHMAnyF/jbmP+l+r9Rvd1u2Wq12pvvHdWFQoG1Wq29m//VkclkWCgUYi6Xi9Xr9d1h+AN5k2g0Co+Pj2/ql77lchmsVius12t4eHgAj8ezMw/baf2i8fX1FY6OjqBWq1EGBDYYDDuzSZGHTqfDbm9vmdFoZELVRM1wOGSxWIwJgczpdLK7uzuGtsvLS6ZUKlk2m2Xj8Zh5vV52enpKMblcjmFvz87OSMe8CoWC1p9em80GLi4uoN1ug1QqJYrwiJFIBHq9HkgkEqJrNpvB09MTqFQqCIfDsFwuoVgsgslk4hW53W44OTmBYDBIz/HxMQgH437xgk2nUxAGCuLxOJyfn3NftVqFZrMJBwcHMJlMyI5AarUaXl5eSL+5uQGbzcZjBMYglUqRjgUdHh5CPp/nfvGCeizQA3q9Hu7v72GxWHD/9fU12O12rl9dXYHf7+e6QCkkEgkeo9FoqAjcgEOm1WoBD7BLCLjRaIBcLqfKxFOI1SSTSR5nNpt5RaPRiFrT7/fB4XDQHvxiLuH+gsVigUqlwmM/Lgi42+1SxQiKfXwTnNDn52dSMZlMJoPBYED6fD4HnU4HgUCAeo3GUqlE7fL5fJBOp2nfvhcBoxOHBZOLRUw72j/qeH3wAGLBmdlHr3ifBJVPo/4Nhne/zG/A4xB/AYylZnbyxFvTAAAAAElFTkSuQmCC"
+      },
+      "position": {
+        "page": 4,
+        "boundingRect": {
+          "page": 4,
+          "x": 0.5329981782511211,
+          "y": 0.6895073032246879,
+          "width": 0.026615050448430492,
+          "height": 0.013601443307905687
+        },
+        "rects": []
+      },
+      "comments": [
+        {
+          "id": "01M8CJR44Z2SJFC628XRH27T78",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>e^{im\\theta} = \\cos(m\\theta) + i\\sin(m\\theta)</p>",
+          "text": "e^{im\\theta} = \\cos(m\\theta) + i\\sin(m\\theta)",
+          "createdAt": "2026-11-26T18:44:07.967Z",
+          "updatedAt": "2026-11-26T18:44:07.967Z",
+          "replies": []
+        },
+        {
+          "id": "01M8CJTJPV8N4W2K0PW60H4MGR",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Moltiplicare un numero complesso per questo termine equivale a ruotarlo di un angolo \\(m\\theta\\), senza modificarne la lunghezza.</p>",
+          "text": "Moltiplicare un numero complesso per questo termine equivale a ruotarlo di un angolo \\(m\\theta\\), senza modificarne la lunghezza.",
+          "createdAt": "2026-11-26T18:45:28.411Z",
+          "updatedAt": "2026-11-26T18:45:48.445Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 2,
+      "createdAt": "2026-11-26T18:43:44.428Z",
+      "updatedAt": "2026-11-26T18:43:48.251Z"
+    },
+    {
+      "id": "01M8CK1QFQQ1V9BM1SS1HNWJ1J",
+      "type": "area",
+      "color": "#f2c94c",
+      "content": {
+        "text": null,
+        "image": "data:image/png;base64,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"
+      },
+      "position": {
+        "page": 5,
+        "boundingRect": {
+          "page": 5,
+          "x": 0.6131287139219015,
+          "y": 0.3577243274278215,
+          "width": 0.06294434422750425,
+          "height": 0.02127419619422572
+        },
+        "rects": []
+      },
+      "comments": [
+        {
+          "id": "01M8CK1YA4HHJ96CY0XEWGHFS8",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p><strong>Questa equazione è la dimostrazione matematica del funzionamento di RoPE:</strong> codifichiamo la posizione assoluta nei singoli vettori, ma nel momento in cui il Transformer calcola l'attention emerge naturalmente la loro posizione relativa.</p>",
+          "text": "Questa equazione è la dimostrazione matematica del funzionamento di RoPE: codifichiamo la posizione assoluta nei singoli vettori, ma nel momento in cui il Transformer calcola l'attention emerge naturalmente la loro posizione relativa.",
+          "createdAt": "2026-11-26T18:49:29.668Z",
+          "updatedAt": "2026-11-26T18:49:29.668Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-11-26T18:49:22.679Z",
+      "updatedAt": "2026-11-26T18:49:22.679Z"
+    }
+  ]
+}
