@@ -1,12 +1,13 @@
 ---
 title: FireFeed
-description: FireFeed is a SaaS platform for integrated digital business management, specialized in product feed management and multi-channel synchronizationmanagement
+description: I designed and built FireFeed end to end - a multi-tenant SaaS that takes e-commerce catalogs from suppliers to marketplaces and manages the orders that come back. Feed Manager, OMS, rules engine, 13 in-house integration SDKs and an AI assistant, 1,100+ commits.
 type: Work
-date: 2026-02-10
+date: 2026-12-01
 cover: /assets/work/FireFeed/Cover.png
 language: en
-comingSoon: true
-comingSoonDark: true
+refer: Connecteed
+comingSoon: false
+comingSoonDark: false
 ---
 
 <Image
@@ -16,90 +17,153 @@ comingSoonDark: true
   alt="Cover"
 />
 
-FireFeed is a SaaS platform for integrated digital business management, specialized in product feed management and multi-channel synchronizationmanagement. The project required creating a complex interface capable of handling enormous data volumes while maintaining ease of use for users with different levels of technical expertise.
+FireFeed is a multi-tenant SaaS for Italian e-commerce businesses. It solves two problems that usually live in separate tools: getting product catalogs from dozens of suppliers onto marketplaces, and handling the orders that come back from those marketplaces - from fulfilment to shipping to returns. It replaces a legacy Laravel + Vue platform that had become slow, unstable and hard to maintain.
 
-### Project Overview
+I designed and built the platform 100% myself, from the first commit in March 2026 to its current state in December 2026: product design, architecture, backend, frontend, integrations and infrastructure. In the latest phase I also led a team of developers and designers, who took over parts of the product and helped structure the pipeline that brings new clients onto the platform.
 
-The dashboard had to serve three types of users with different needs: energy community members interested in their consumption and savings, community managers who need administration and reporting tools, and technical analysts who require access to granular data and predictive models. The challenge was to create a modular architecture that could adapt to these different contexts while maintaining consistency and performance.
+> The product is live at [fire-feed.com](https://fire-feed.com)
+
+### From Supplier to Marketplace
+
+<Image
+  src="/assets/work/FireFeed/Dashboard.webp"
+  width="4000"
+  height="1000"
+  alt="Dashboard"
+  note="Project dashboard: catalog coverage, sales, orders to handle and status of every sales channel"
+/>
+
+The Feed Manager is built around a pipeline: **import → merge → rules → export**. Sources can be CSV, JSON or XML files over HTTP, FTP or SFTP, or direct API connections to stores like Magento and Shopify. Each project gets its own dynamic product schema, so every catalog keeps its own fields instead of being forced into a fixed model.
+
+Pipelines run on a schedule (up to 24 slots a day, in the company's timezone) or on demand. Every run is tracked export by export, so the user can see what changed since the previous run, which products were excluded and why, and what each marketplace accepted or rejected.
 
 ---
 
 <Image
-  src="/assets/work/KoalaDashboard/Overview.webp"
+  src="/assets/work/FireFeed/Setup.webp"
   width="4000"
   height="1000"
-  alt="Overview"
-  note="REFERENCE: Dashboard overview with real-time production/consumption widgets, geographic map of energy nodes, main KPIs"
+  alt="Setup"
+  note="5-step guided setup: channel, catalog, column mapping, rules and export"
 />
 
-### Real-Time Data Visualization
-
-I implemented a data visualization system that combines:
-- Real-time charts of energy production and consumption with granularity down to the minute
-- Geographic heatmaps to identify territorial consumption patterns
-- Predictive forecasts based on historical data and weather forecasts
-- Community performance indicators with industry benchmarks
-
-The system handles data streams from thousands of smart meters, aggregating and processing information in real-time without impacting interface performance.
+New projects are set up through a guided 5-step wizard - channel, catalog, mapping, rules, export - so a merchant can go from a raw supplier file to a working marketplace feed without touching configuration screens.
 
 ---
 
+### Rules Engine
+
 <Image
-  src="/assets/work/KoalaDashboard/Analytics.webp"
+  src="/assets/work/FireFeed/Rules.webp"
   width="4000"
   height="1000"
-  alt="Analytics"
-  note="REFERENCE: Analytics section with interactive charts, temporal comparisons, breakdown by energy source"
+  alt="Rules"
+  note="No-code rule builder with nested AND/OR conditions and a live preview of the impact on the catalog"
 />
 
-### Energy Community Management
+Pricing, stock and exclusion logic is defined through a no-code rule builder: nested AND/OR conditions, drag-and-drop ordering, and actions like calculate, set, round or exclude. Before saving, the editor computes the impact on the whole catalog - how many products match, how many change, how each channel is affected.
 
-The administrative section allows managers to:
-- Configure economic benefit distribution rules
-- Manage onboarding of new members with guided workflows
-- Monitor regulatory compliance and certifications
-- Generate automatic reports for stakeholders and authorities
-- Simulate expansion scenarios and economic impact
-
-Each functionality was designed considering the Italian regulatory framework for REC (Renewable Energy Communities).
+Under the hood, the engine streams the product table in 5,000-row chunks through Postgres cursors, writes results back with `COPY` into a temporary table, deduplicates in SQL and swaps the tables atomically. Benchmark: **1 million rows × 10 rules in about 16 seconds** (~63k rows/s) with a peak of ~154 MB of RAM.
 
 ---
 
+### Marketplaces and Integrations
+
 <Image
-  src="/assets/work/KoalaDashboard/Management.webp"
+  src="/assets/work/FireFeed/Runs.webp"
   width="4000"
   height="1000"
-  alt="Management"
-  note="REFERENCE: Member management interface with tables, configuration forms, approval workflow"
+  alt="Runs"
+  note="Pipeline runs: per-channel outcome and a history of what changed at every execution"
 />
 
-### Gamification and Engagement
+Instead of relying on third-party connectors, I wrote **13 in-house integration SDKs**: Amazon SP-API, eBay, Shopify, Magento, PrestaShop, WooCommerce, Mirakl, ManoMano, Temu, FedEx, GLS, DPD and Google Workspace, on top of a shared core. Through Mirakl and dedicated adapters the platform also reaches marketplaces like BricoBravo, Leroy Merlin, MediaMarkt and ePrice, and carriers like BRT, DHL, Poste and UPS.
 
-To incentivize virtuous behaviors, I integrated gamification elements:
-- Ranking of most efficient members
-- Badges and achievements for savings goals
-- Community challenges with virtual rewards
-- Personal environmental impact visualization (CO2 saved, equivalent trees)
-
-These elements increased engagement by 40% and reduced consumption peaks by 15%.
+External systems fail in creative ways, so reliability is designed in: an outbox with "blockers" for ambiguous side effects, operation leases on each channel, fencing for remote orders and a rollout state for every provider (ready, controlled, beta, blocked).
 
 ---
 
+### OMS: After the Sale
+
 <Image
-  src="/assets/work/KoalaDashboard/Gamification.webp"
+  src="/assets/work/FireFeed/OMS.webp"
   width="4000"
   height="1000"
-  alt="Gamification"
-  note="REFERENCE: User profile section with badges, goal progress bars, community leaderboard"
+  alt="OMS"
+  note="OMS overview: orders to fulfil, orders with problems, channel sync status and sales mix"
 />
+
+The second app, the OMS, picks up where the feed ends. It pulls orders from every channel into a single queue and handles the whole operational flow: fulfilment, picking and packing, ledger-based inventory with warehouse documents and stocktakes, carrier labels and tracking, returns with a public returns portal for end customers, refunds, automations and analytics.
+
+Feed Manager and OMS are two Next.js apps that share login, design system and data: a product priced by a rule in the Feed Manager is the same product whose stock moves when an order ships.
+
+---
+
+### AI Assistant
+
+<Image
+  src="/assets/work/FireFeed/Assistant.webp"
+  width="4000"
+  height="1000"
+  alt="Assistant"
+  note="AI assistant that reads rules, imports, catalog, runs and orders, and asks before any irreversible action"
+/>
+
+I also built an AI assistant that works on top of the same domain the user sees. It is provider-agnostic (Anthropic, OpenRouter, Mistral) and acts through **52 typed tools** - never raw SQL. Irreversible actions require explicit approval, reversible ones come with Undo, and every action is recorded in the audit log as coming from the agent. Monthly token budgets are tied to the plan, and a test suite of real Italian prompts, including prompt-injection attempts, runs against it. The assistant is currently in controlled rollout behind a feature flag.
+
+---
+
+### Architecture
+
+The platform is a pnpm + Turborepo monorepo with **22 packages**: the two Next.js apps, a Fastify + BullMQ worker, a documentation site with a generated OpenAPI reference, a design system generated from Figma tokens, and the shared domain package.
+
+- **Multi-tenancy at the database level:** shared tables live in the public schema, while each company gets its own Postgres schemas for dynamic product tables and OMS data, with forward-only tenant migrations.
+- **84 Prisma models**, 118 migrations, **31 BullMQ queues** and more than 280 API routes across the two apps.
+- **Single sign-on** with Keycloak (custom theme) shared across the Feed Manager and the OMS.
+- **Realtime** pipeline events and agent streaming over SSE, backed by Redis pub/sub.
+- Roughly **300k lines of application code** and 1,100+ commits.
+
+---
+
+### Team and Go-to-Market
+
+In the latest phase the work shifted from building alone to leading. I coordinated a team of developers and designers who took ownership of parts of the product, and together we structured the client pipeline: self-serve registration, onboarding wizard, public pricing with a free trial, plan-based billing with Stripe and Shopify Billing, distribution through the Shopify App Store, and in-app support.
+
+---
 
 ### Technology Stack
 
-The dashboard was developed with:
-- [React](https://react.dev/) with TypeScript for type safety in a complex application
-- [D3.js](https://d3js.org/) and [Recharts](https://recharts.org/) for advanced data visualizations
-- WebSocket for real-time updates
-- [Redux Toolkit](https://redux-toolkit.js.org/) for complex state management
-- REST API with intelligent caching for historical data
+**Frontend:**
 
-The microservices architecture allows independent scaling of critical components, ensuring responsiveness even with thousands of simultaneously connected users.
+- [Next.js](https://nextjs.org/) 15 with App Router and [React](https://react.dev/) 19 (two apps: Feed Manager and OMS)
+- [Tailwind CSS](https://tailwindcss.com/) v4 with a design system generated from Figma tokens
+- [react-querybuilder](https://react-querybuilder.js.org/) for the no-code rule builder
+- [Fumadocs](https://fumadocs.dev/) for documentation and the OpenAPI reference
+
+**Backend:**
+
+- [Fastify](https://fastify.dev/) + [BullMQ](https://bullmq.io/) worker for pipelines and background jobs
+- [Prisma](https://www.prisma.io/) 7 with [PostgreSQL](https://www.postgresql.org/) 16 and schema-per-tenant isolation
+- [Redis](https://redis.io/) for queues and pub/sub
+- [Keycloak](https://www.keycloak.org/) + [Auth.js](https://authjs.dev/) for single sign-on
+- [Anthropic SDK](https://docs.anthropic.com/) for the provider-agnostic AI assistant
+- [Stripe](https://stripe.com/) and Shopify Billing for subscriptions and usage-based overage
+- [Resend](https://resend.com/) for transactional emails
+
+**Infrastructure:**
+
+- [Turborepo](https://turbo.build/) + pnpm monorepo
+- [Docker](https://www.docker.com/) deployed with [Dokploy](https://dokploy.com/), separate production and experimental environments
+- S3-compatible object storage
+- CI on GitHub Actions and GitLab CI with a dependency security gate
+
+**Implemented features:**
+
+- **Feed Manager** with import, merge, rules and export pipeline
+- **No-code rules engine** with live impact preview, benchmarked at 1M rows in ~16s
+- **13 in-house integration SDKs** for marketplaces, stores and carriers
+- **OMS** with orders, inventory, warehouse documents, shipping, returns and a public returns portal
+- **AI assistant** with 52 typed tools, approvals and Undo
+- **Multi-tenant architecture** with Postgres schema-per-tenant
+- **Guided onboarding**, public pricing, free trial and plan-based billing
+- **Shared SSO** across the two applications
