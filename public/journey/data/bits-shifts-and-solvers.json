@@ -1,0 +1,1735 @@
+{
+  "version": 1,
+  "source": "Author Notes",
+  "sourceId": "h3-bits-shifts-solvers-2026",
+  "title": "Bits, Shifts, and Solvers: Disentangling Weight Precision from Schedule and Integrator Confounds in Audio-Video Diffusion Refinement",
+  "pdf": "/journey/papers/bits-shifts-and-solvers.pdf",
+  "annotationCount": 15,
+  "commentCount": 15,
+  "annotations": [
+    {
+      "id": "ann_01_q1_unrecoverable",
+      "type": "text",
+      "color": "#f2c94c",
+      "content": {
+        "text": "On full 25-step trajectories (Q1), unscaled native-resolution 224 × 224 5-crop CLIP-IQA (IQA-Nat5) reveals a significant micro-texture gap between full 25-step BF16 and 25-step W4A8 (0.3488 vs. 0.2743, ∆ = +0.0745 [+0.0291, +0.1198], t p = 0.0083)—a gap that cannot be attributed to bit-width alone because default 25-step pipelines co-vary precision, shift, solver, sparsity, and scene RNG. Crucially, however, no partial refinement recovers it: across every horizon t ∗ , precision, shift, and solver, IQA-Nat5 remains locked at the 8-step W4A8 draft level (0.2915 on n = 12; 0.256–0.273 on Seed 1), showing that highfrequency texture is decided in the early trajectory steps replaced by the draft rather than recoverable during refinement.",
+        "image": null
+      },
+      "position": {
+        "page": 1,
+        "boundingRect": {
+          "page": 1,
+          "x": 0.079462,
+          "y": 0.458617,
+          "width": 0.410445,
+          "height": 0.196297
+        },
+        "rects": [
+          {
+            "page": 1,
+            "x": 0.358676,
+            "y": 0.458617,
+            "width": 0.131091,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.079998,
+            "y": 0.473712,
+            "width": 0.407061,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.079998,
+            "y": 0.488808,
+            "width": 0.407053,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.079998,
+            "y": 0.503902,
+            "width": 0.409909,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.079998,
+            "y": 0.52189,
+            "width": 0.40706,
+            "height": 0.012818
+          },
+          {
+            "page": 1,
+            "x": 0.079998,
+            "y": 0.534092,
+            "width": 0.407062,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.079998,
+            "y": 0.549186,
+            "width": 0.407059,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.079998,
+            "y": 0.563828,
+            "width": 0.409769,
+            "height": 0.016365
+          },
+          {
+            "page": 1,
+            "x": 0.079998,
+            "y": 0.578924,
+            "width": 0.409096,
+            "height": 0.016365
+          },
+          {
+            "page": 1,
+            "x": 0.079998,
+            "y": 0.594472,
+            "width": 0.407053,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.079462,
+            "y": 0.609566,
+            "width": 0.4103,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.079998,
+            "y": 0.624661,
+            "width": 0.407061,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.079998,
+            "y": 0.639756,
+            "width": 0.360414,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_01_q1_unrecoverable_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Questo è il risultato che ribalta la domanda di partenza.</p><p>Il divario di micro-dettaglio tra il render pieno a 25 step e quello a 4 bit esiste davvero a risoluzione nativa (`0.3488` vs `0.2743`), ma quando parti da una bozza a 8 step nessuna rifinitura riesce a recuperarlo, nemmeno andando a `BF16` o aumentando il rumore di re-noising.</p><p>In pratica la texture fine si decide nei primi step che la bozza sostituisce, non nella coda finale.</p>",
+          "text": "Questo è il risultato che ribalta la domanda di partenza.\n\nIl divario di micro-dettaglio tra il render pieno a 25 step e quello a 4 bit esiste davvero a risoluzione nativa (`0.3488` vs `0.2743`), ma quando parti da una bozza a 8 step nessuna rifinitura riesce a recuperarlo, nemmeno andando a `BF16` o aumentando il rumore di re-noising.\n\nIn pratica la texture fine si decide nei primi step che la bozza sostituisce, non nella coda finale.",
+          "createdAt": "2026-12-09T16:01:00.000Z",
+          "updatedAt": "2026-12-09T16:01:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:01:00.000Z",
+      "updatedAt": "2026-12-09T16:01:00.000Z"
+    },
+    {
+      "id": "ann_02_draft_and_refine_motivation",
+      "type": "text",
+      "color": "#f2c94c",
+      "content": {
+        "text": "A natural acceleration strategy is cross-precision draft-andrefine: run an 8-step quantized draft (e.g., 4-bit weights with 8-bit activations, W4A8) for rapid previewing, then hand the approved latent state to a 16-bit BF16 refiner for the final N ref = ⌈t ∗ · 25⌉ denoising steps via Rectified Flow renoising [5, 7, 8]. Intuitively, cross-precision refinement should combine low-bit drafting speed with full-precision visual and acoustic fidelity.",
+        "image": null
+      },
+      "position": {
+        "page": 1,
+        "boundingRect": {
+          "page": 1,
+          "x": 0.512941,
+          "y": 0.536556,
+          "width": 0.409757,
+          "height": 0.120822
+        },
+        "rects": [
+          {
+            "page": 1,
+            "x": 0.529221,
+            "y": 0.536556,
+            "width": 0.393477,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.512941,
+            "y": 0.551651,
+            "width": 0.407055,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.512941,
+            "y": 0.566746,
+            "width": 0.407065,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.512941,
+            "y": 0.58184,
+            "width": 0.407066,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.512941,
+            "y": 0.596936,
+            "width": 0.409754,
+            "height": 0.015711
+          },
+          {
+            "page": 1,
+            "x": 0.512941,
+            "y": 0.612031,
+            "width": 0.407062,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.512941,
+            "y": 0.627126,
+            "width": 0.407055,
+            "height": 0.015158
+          },
+          {
+            "page": 1,
+            "x": 0.512941,
+            "y": 0.64222,
+            "width": 0.10802,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_02_draft_and_refine_motivation_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Qui c'è l'ipotesi intuitiva da cui sono partito: usare i 4 bit per esplorare velocemente la scena e pagare i 16 bit solo sugli ultimi step dopo l'approvazione.</p><p>Sulla carta sembra il compromesso perfetto tra velocità e qualità; tutto il resto del paper serve a mettere alla prova questa intuizione isolando le variabili.</p>",
+          "text": "Qui c'è l'ipotesi intuitiva da cui sono partito: usare i 4 bit per esplorare velocemente la scena e pagare i 16 bit solo sugli ultimi step dopo l'approvazione.\n\nSulla carta sembra il compromesso perfetto tra velocità e qualità; tutto il resto del paper serve a mettere alla prova questa intuizione isolando le variabili.",
+          "createdAt": "2026-12-09T16:02:00.000Z",
+          "updatedAt": "2026-12-09T16:02:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:02:00.000Z",
+      "updatedAt": "2026-12-09T16:02:00.000Z"
+    },
+    {
+      "id": "ann_03_schedule_confounds_intro",
+      "type": "text",
+      "color": "#57c785",
+      "content": {
+        "text": "Schedule and Solver Confounds Dominate Drift; HighShift Precision Remains Inconclusive: Across our orthogonal 5-arm factorial (n = 6), pure flow-shift (shift 3/1.5 → 12/3) reproduces 51.3%–78.8% of total unaligned LPIPS drift (t p ≤ 0.0105) and pure solver (Euler → res_multistep) adds 12.7%–33.1% (t p ≤ 0.0143), whereas pure weight precision contributes only 7.0%–15.6%. Unlike the tightly bounded null at shift 3/1.5, precision at shift 12/3 (n = 6) is statistically inconclusive (CLIP-IQA 95% CI [−0.0405, +0.0832] at t ∗ = 0.6), and an exploratory t ∗ = 0.6 CLIP-IQA jump (+0.0333, unadjusted t p = 0.0295) emerges only under BF16, indicating a potential shift×precision interaction rather than a pure shift main effect.",
+        "image": null
+      },
+      "position": {
+        "page": 2,
+        "boundingRect": {
+          "page": 2,
+          "x": 0.11202,
+          "y": 0.062773,
+          "width": 0.807983,
+          "height": 0.879497
+        },
+        "rects": [
+          {
+            "page": 2,
+            "x": 0.112557,
+            "y": 0.760063,
+            "width": 0.377197,
+            "height": 0.016365
+          },
+          {
+            "page": 2,
+            "x": 0.112557,
+            "y": 0.775158,
+            "width": 0.374776,
+            "height": 0.016365
+          },
+          {
+            "page": 2,
+            "x": 0.112557,
+            "y": 0.790705,
+            "width": 0.374497,
+            "height": 0.015158
+          },
+          {
+            "page": 2,
+            "x": 0.11202,
+            "y": 0.805347,
+            "width": 0.375031,
+            "height": 0.016365
+          },
+          {
+            "page": 2,
+            "x": 0.112557,
+            "y": 0.820895,
+            "width": 0.374783,
+            "height": 0.015712
+          },
+          {
+            "page": 2,
+            "x": 0.11202,
+            "y": 0.835538,
+            "width": 0.376674,
+            "height": 0.016365
+          },
+          {
+            "page": 2,
+            "x": 0.11202,
+            "y": 0.851085,
+            "width": 0.375032,
+            "height": 0.015711
+          },
+          {
+            "page": 2,
+            "x": 0.112557,
+            "y": 0.865727,
+            "width": 0.374494,
+            "height": 0.016365
+          },
+          {
+            "page": 2,
+            "x": 0.112557,
+            "y": 0.881275,
+            "width": 0.375068,
+            "height": 0.015158
+          },
+          {
+            "page": 2,
+            "x": 0.112557,
+            "y": 0.896369,
+            "width": 0.374501,
+            "height": 0.015158
+          },
+          {
+            "page": 2,
+            "x": 0.112557,
+            "y": 0.911464,
+            "width": 0.374501,
+            "height": 0.015432
+          },
+          {
+            "page": 2,
+            "x": 0.11202,
+            "y": 0.92656,
+            "width": 0.375321,
+            "height": 0.015711
+          },
+          {
+            "page": 2,
+            "x": 0.545498,
+            "y": 0.062773,
+            "width": 0.374504,
+            "height": 0.015158
+          },
+          {
+            "page": 2,
+            "x": 0.545498,
+            "y": 0.077868,
+            "width": 0.228782,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_03_schedule_confounds_intro_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>All'inizio sembrava che i 16 bit rendessero l'immagine più ricca negli ultimi step. In realtà i due motori stavano usando contemporaneamente `flow-shift` e `solver` diversi.</p><p>Appena li separi in modo ortogonale, il grosso del cambiamento viene dallo schedule e dall'integratore, non dai bit — e a `shift 12/3` con `n=6` l'effetto dei bit resta ancora troppo rumoroso per trarre conclusioni nette.</p>",
+          "text": "All'inizio sembrava che i 16 bit rendessero l'immagine più ricca negli ultimi step. In realtà i due motori stavano usando contemporaneamente `flow-shift` e `solver` diversi.\n\nAppena li separi in modo ortogonale, il grosso del cambiamento viene dallo schedule e dall'integratore, non dai bit — e a `shift 12/3` con `n=6` l'effetto dei bit resta ancora troppo rumoroso per trarre conclusioni nette.",
+          "createdAt": "2026-12-09T16:03:00.000Z",
+          "updatedAt": "2026-12-09T16:03:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:03:00.000Z",
+      "updatedAt": "2026-12-09T16:03:00.000Z"
+    },
+    {
+      "id": "ann_04_modern_4bit_quant",
+      "type": "text",
+      "color": "#4c8dff",
+      "content": {
+        "text": "The open-source sfumato-ai/tela engine [12] combines RMS SmoothQuant, Full-Hessian rank-32 HSVDQ UANT , and Hadamard-GPTQ to deliver self-contained 4-bit MiniMax-H3 checkpoints executing natively via W4A8 on Hopper/Blackwell GPUs.",
+        "image": null
+      },
+      "position": {
+        "page": 2,
+        "boundingRect": {
+          "page": 2,
+          "x": 0.512371,
+          "y": 0.742127,
+          "width": 0.407633,
+          "height": 0.075537
+        },
+        "rects": [
+          {
+            "page": 2,
+            "x": 0.661188,
+            "y": 0.742127,
+            "width": 0.258812,
+            "height": 0.015158
+          },
+          {
+            "page": 2,
+            "x": 0.512941,
+            "y": 0.757222,
+            "width": 0.407063,
+            "height": 0.015158
+          },
+          {
+            "page": 2,
+            "x": 0.513348,
+            "y": 0.772316,
+            "width": 0.406656,
+            "height": 0.015158
+          },
+          {
+            "page": 2,
+            "x": 0.512371,
+            "y": 0.787411,
+            "width": 0.407629,
+            "height": 0.015158
+          },
+          {
+            "page": 2,
+            "x": 0.512941,
+            "y": 0.802506,
+            "width": 0.166385,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_04_modern_4bit_quant_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>È importante capire perché il 4-bit qui non crolla come un arrotondamento ingenuo:</p><p>SmoothQuant bilancia le attivazioni, la rotazione di Walsh-Hadamard distribuisce gli outlier, e `HSVDQuant` assorbe le direzioni più critiche in un piccolo ramo low-rank ad alta precisione prima di applicare GPTQ.</p><p>È una logica molto vicina a quella vista con LoRA: poche direzioni spiegano quasi tutta la varianza problematica.</p>",
+          "text": "È importante capire perché il 4-bit qui non crolla come un arrotondamento ingenuo:\n\nSmoothQuant bilancia le attivazioni, la rotazione di Walsh-Hadamard distribuisce gli outlier, e `HSVDQuant` assorbe le direzioni più critiche in un piccolo ramo low-rank ad alta precisione prima di applicare GPTQ.\n\nÈ una logica molto vicina a quella vista con LoRA: poche direzioni spiegano quasi tutta la varianza problematica.",
+          "createdAt": "2026-12-09T16:04:00.000Z",
+          "updatedAt": "2026-12-09T16:04:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:04:00.000Z",
+      "updatedAt": "2026-12-09T16:04:00.000Z"
+    },
+    {
+      "id": "ann_05_audio_carry_identity",
+      "type": "text",
+      "color": "#4c8dff",
+      "content": {
+        "text": "Inside the sampler, αu audio latents are carried on the video sigma grid by scaling clean audio by S = shift v /shift a . Because σ a and σ v share the underlying base time u, the carrying ratio satisfies the exact algebraic identity: σ a (1 − σ v ) (1) · S ≡ 1 − σ a . σ v When re-noising from an unscaled clean latent estimate ẑ 0 = 0 , ẑ 0 ) at target video sigma σ v , multiplying ẑ 0 by the ∗ (ẑ vid aud aud aud,car target engine’s S ref , injecting Gaussian noise z̃ σ v ∗ = (1 − + σ v ∗ ϵ a , and un-carrying by σ a ∗ /σ v ∗ before DiT atσ v ∗ )S ref ẑ aud 0 tention recovers the exact target audio path (1−σ a ∗ )ẑ aud ∗ 0 +σ a ϵ a regardless of the drafting engine’s shift ratio.",
+        "image": null
+      },
+      "position": {
+        "page": 3,
+        "boundingRect": {
+          "page": 3,
+          "x": 0.511036,
+          "y": 0.320058,
+          "width": 0.411672,
+          "height": 0.224254
+        },
+        "rects": [
+          {
+            "page": 3,
+            "x": 0.799732,
+            "y": 0.320058,
+            "width": 0.1223,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.672418,
+            "y": 0.320123,
+            "width": 0.016159,
+            "height": 0.008805
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.335152,
+            "width": 0.407055,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.350247,
+            "width": 0.40706,
+            "height": 0.015711
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.365342,
+            "width": 0.407054,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.380436,
+            "width": 0.118005,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.631958,
+            "y": 0.409384,
+            "width": 0.074911,
+            "height": 0.013522
+          },
+          {
+            "page": 3,
+            "x": 0.902109,
+            "y": 0.415705,
+            "width": 0.018981,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.71244,
+            "y": 0.417894,
+            "width": 0.090499,
+            "height": 0.013522
+          },
+          {
+            "page": 3,
+            "x": 0.660894,
+            "y": 0.427227,
+            "width": 0.015813,
+            "height": 0.012818
+          },
+          {
+            "page": 3,
+            "x": 0.512176,
+            "y": 0.449732,
+            "width": 0.407825,
+            "height": 0.015711
+          },
+          {
+            "page": 3,
+            "x": 0.525688,
+            "y": 0.464826,
+            "width": 0.333308,
+            "height": 0.016947
+          },
+          {
+            "page": 3,
+            "x": 0.878647,
+            "y": 0.464826,
+            "width": 0.041361,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.746028,
+            "y": 0.464999,
+            "width": 0.00667,
+            "height": 0.01526
+          },
+          {
+            "page": 3,
+            "x": 0.511036,
+            "y": 0.465281,
+            "width": 0.032367,
+            "height": 0.013609
+          },
+          {
+            "page": 3,
+            "x": 0.559771,
+            "y": 0.465281,
+            "width": 0.02087,
+            "height": 0.008805
+          },
+          {
+            "page": 3,
+            "x": 0.852507,
+            "y": 0.465281,
+            "width": 0.02087,
+            "height": 0.008805
+          },
+          {
+            "page": 3,
+            "x": 0.824105,
+            "y": 0.480363,
+            "width": 0.0421,
+            "height": 0.008805
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.481388,
+            "width": 0.325107,
+            "height": 0.018834
+          },
+          {
+            "page": 3,
+            "x": 0.87176,
+            "y": 0.483577,
+            "width": 0.048242,
+            "height": 0.011875
+          },
+          {
+            "page": 3,
+            "x": 0.596887,
+            "y": 0.498964,
+            "width": 0.32582,
+            "height": 0.016934
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.499137,
+            "width": 0.079507,
+            "height": 0.016761
+          },
+          {
+            "page": 3,
+            "x": 0.571578,
+            "y": 0.507106,
+            "width": 0.00649,
+            "height": 0.008805
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.514059,
+            "width": 0.357391,
+            "height": 0.016934
+          },
+          {
+            "page": 3,
+            "x": 0.896775,
+            "y": 0.514232,
+            "width": 0.00667,
+            "height": 0.01526
+          },
+          {
+            "page": 3,
+            "x": 0.849462,
+            "y": 0.516952,
+            "width": 0.069725,
+            "height": 0.014054
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.529153,
+            "width": 0.284142,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_05_audio_carry_identity_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Questo è il passaggio matematico che rende possibile il ponte cross-engine.</p><p>In MiniMax-H3 audio e video hanno due griglie sigma diverse, ma viaggiano sullo stesso tempo base `u` grazie a un fattore di trasporto `S = shift_v / shift_a`.</p><p>Dividendo via `S` quando esportiamo `x0` in `float32` (appena 13.7 MB) e riapplicando il fattore del secondo motore in ingresso, possiamo cambiare runtime a metà generazione senza distorcere i rapporti tra audio e video.</p>",
+          "text": "Questo è il passaggio matematico che rende possibile il ponte cross-engine.\n\nIn MiniMax-H3 audio e video hanno due griglie sigma diverse, ma viaggiano sullo stesso tempo base `u` grazie a un fattore di trasporto `S = shift_v / shift_a`.\n\nDividendo via `S` quando esportiamo `x0` in `float32` (appena 13.7 MB) e riapplicando il fattore del secondo motore in ingresso, possiamo cambiare runtime a metà generazione senza distorcere i rapporti tra audio e video.",
+          "createdAt": "2026-12-09T16:05:00.000Z",
+          "updatedAt": "2026-12-09T16:05:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:05:00.000Z",
+      "updatedAt": "2026-12-09T16:05:00.000Z"
+    },
+    {
+      "id": "ann_06_zero_step_vae_parity",
+      "type": "text",
+      "color": "#57c785",
+      "content": {
+        "text": "Prior to denoising tests, a 0-step cross-engine VAE parity check (C0) on P01 (1280 × 768, 124 frames, 32.06 s, 12.02 GB RAM) decodes the identical x0.safetensors in both engines with zero DiT steps, achieving video SSIM = 0.980 (0.9798), PSNR = 40.89 dB, LPIPS = 0.0136, temporal consistency 0.9946, and stereo audio onset correlation 0.9998 (LSD 2.64 dB, stereo balance error 0.0022 dB). This verifies nearlossless, high-fidelity cross-engine tensor geometry, channel normalization, and dual-stream scaling.",
+        "image": null
+      },
+      "position": {
+        "page": 3,
+        "boundingRect": {
+          "page": 3,
+          "x": 0.512941,
+          "y": 0.650295,
+          "width": 0.409762,
+          "height": 0.151013
+        },
+        "rects": [
+          {
+            "page": 3,
+            "x": 0.820481,
+            "y": 0.650295,
+            "width": 0.102217,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.664937,
+            "width": 0.407058,
+            "height": 0.016365
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.680486,
+            "width": 0.409758,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.69558,
+            "width": 0.407062,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.710675,
+            "width": 0.409095,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.72577,
+            "width": 0.40763,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.740864,
+            "width": 0.40706,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.755959,
+            "width": 0.409762,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.771055,
+            "width": 0.407055,
+            "height": 0.015158
+          },
+          {
+            "page": 3,
+            "x": 0.512941,
+            "y": 0.78615,
+            "width": 0.257253,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_06_zero_step_vae_parity_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Prima di lanciare qualsiasi esperimento di denoising serviva una prova a zero step.</p><p>Decodificare lo stesso file `x0.safetensors` nei due motori dà `SSIM 0.980`, `PSNR 40.89 dB` e correlazione degli onset audio `0.9998`: significa che se poi vedremo differenze tra i due bracci, non dipenderanno da bug di geometria o normalizzazione nel ponte.</p>",
+          "text": "Prima di lanciare qualsiasi esperimento di denoising serviva una prova a zero step.\n\nDecodificare lo stesso file `x0.safetensors` nei due motori dà `SSIM 0.980`, `PSNR 40.89 dB` e correlazione degli onset audio `0.9998`: significa che se poi vedremo differenze tra i due bracci, non dipenderanno da bug di geometria o normalizzazione nel ponte.",
+          "createdAt": "2026-12-09T16:06:00.000Z",
+          "updatedAt": "2026-12-09T16:06:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:06:00.000Z",
+      "updatedAt": "2026-12-09T16:06:00.000Z"
+    },
+    {
+      "id": "ann_07_shift_2x_parameterization",
+      "type": "text",
+      "color": "#f2c94c",
+      "content": {
+        "text": "shift v = 3.0, shift a = 1.5 (S = 2.0) under Euler linear integration, producing handoff sigmas σ v ∈ {0.429, 0.667, 0.818} and σ a ∈ {0.273, 0.500, 0.692} at t ∗ ∈ {0.2, 0.4, 0.6} (5, 10, and 15 remaining steps).",
+        "image": null
+      },
+      "position": {
+        "page": 4,
+        "boundingRect": {
+          "page": 4,
+          "x": 0.079998,
+          "y": 0.062773,
+          "width": 0.409761,
+          "height": 0.060443
+        },
+        "rects": [
+          {
+            "page": 4,
+            "x": 0.079998,
+            "y": 0.062773,
+            "width": 0.409761,
+            "height": 0.015712
+          },
+          {
+            "page": 4,
+            "x": 0.079998,
+            "y": 0.077868,
+            "width": 0.407058,
+            "height": 0.015712
+          },
+          {
+            "page": 4,
+            "x": 0.079998,
+            "y": 0.092963,
+            "width": 0.409094,
+            "height": 0.015712
+          },
+          {
+            "page": 4,
+            "x": 0.079998,
+            "y": 0.108059,
+            "width": 0.159029,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_07_shift_2x_parameterization_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Questo è il dettaglio nascosto che avrebbe invalidato tutto il confronto: il `--shift 6/3` di `Tela` equivale esattamente a `shift_v=3.0, shift_a=1.5` in ComfyUI (un fattore 2×).</p><p>Se confronti i due motori con i loro default, a parità di `t* = 0.2` uno inietta `σ_v = 0.429` di rumore e l'altro `0.750`. Non stai più confrontando 4 bit vs 16 bit, ma due livelli di rumore completamente diversi.</p>",
+          "text": "Questo è il dettaglio nascosto che avrebbe invalidato tutto il confronto: il `--shift 6/3` di `Tela` equivale esattamente a `shift_v=3.0, shift_a=1.5` in ComfyUI (un fattore 2×).\n\nSe confronti i due motori con i loro default, a parità di `t* = 0.2` uno inietta `σ_v = 0.429` di rumore e l'altro `0.750`. Non stai più confrontando 4 bit vs 16 bit, ma due livelli di rumore completamente diversi.",
+          "createdAt": "2026-12-09T16:07:00.000Z",
+          "updatedAt": "2026-12-09T16:07:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:07:00.000Z",
+      "updatedAt": "2026-12-09T16:07:00.000Z"
+    },
+    {
+      "id": "ann_08_roofline_compute_bound",
+      "type": "text",
+      "color": "#57c785",
+      "content": {
+        "text": "A frequent misconception when deploying 30B-class video transformers on unified-memory accelerators (273 GB/s LPDDR5X on GB10) is to assume inference is weightbandwidth limited by analogy to batch-1 autoregressive LLM decoding. A first-order analytical roofline estimate grounded in exact on-disk checkpoint parameter counts refutes this assumption for long-sequence 3D-DiTs. At 1280 × 768 and 124 frames, MiniMax-H3 processes L = 36,000 packed spatiotemporal and audio tokens simultaneously across 50 DiT blocks. From our safetensors header audit, the per-token linear projections (qkv_gate, attn_out, mlp_in, mlp_out) comprise exactly 19.268B parameters (95.80% of the 20.111B pruned checkpoint, excluding non-block embeddings and per-step AdaLN projections). Neglecting attention and elementwise overheads, one forward pass of these linear GEMMs executes: FLOPs GEMM ≈ 2 × (19.268 × 10 9 ) × 36,000 = 1.387 × 10 15 FLOPs (1.387 PFLOP). (2) On GB10 silicon, Tela’s L0 micro-benchmark measures 182.6 TOPS sustained INT8 linear throughput (fc1) and 228 GB/s memory bandwidth (83.6% of the 273 GB/s peak). At 182.6 TOPS, executing 1.387 PFLOP requires ≈ 7.60 s of Tensor Core compute—closely tracking our live TensorFold INT8 tf_h3_spent measurement of 9.87 s across all linear GEMMs (54.2% of the 18.20 s steady pass, alongside 7.28 s / 40.0% attention and 1.06 s / 5.8% norms and quantization). By contrast, streaming the entire 21.2 GB INT8 weight set once from 273 GB/s LPDDR5X requires only: 21.2 GB = 0.078 s (78 ms) ≪ 9.87 s.",
+        "image": null
+      },
+      "position": {
+        "page": 4,
+        "boundingRect": {
+          "page": 4,
+          "x": 0.511721,
+          "y": 0.345748,
+          "width": 0.411132,
+          "height": 0.488804
+        },
+        "rects": [
+          {
+            "page": 4,
+            "x": 0.512355,
+            "y": 0.345748,
+            "width": 0.407653,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.360843,
+            "width": 0.407055,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.375938,
+            "width": 0.409762,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.391032,
+            "width": 0.407054,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.406128,
+            "width": 0.407062,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.421223,
+            "width": 0.409762,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.436318,
+            "width": 0.212487,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.529221,
+            "y": 0.451698,
+            "width": 0.390781,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.466792,
+            "width": 0.409761,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.481887,
+            "width": 0.407059,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.496982,
+            "width": 0.409094,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.511624,
+            "width": 0.407059,
+            "height": 0.016365
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.527172,
+            "width": 0.409756,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.542267,
+            "width": 0.409911,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.557362,
+            "width": 0.407054,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.572457,
+            "width": 0.249521,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.523544,
+            "y": 0.600526,
+            "width": 0.305402,
+            "height": 0.015885
+          },
+          {
+            "page": 4,
+            "x": 0.61726,
+            "y": 0.620945,
+            "width": 0.303828,
+            "height": 0.015341
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.649373,
+            "width": 0.407066,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.511721,
+            "y": 0.664015,
+            "width": 0.408272,
+            "height": 0.016365
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.67911,
+            "width": 0.409911,
+            "height": 0.016365
+          },
+          {
+            "page": 4,
+            "x": 0.512355,
+            "y": 0.694657,
+            "width": 0.407647,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512436,
+            "y": 0.709752,
+            "width": 0.40757,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.724394,
+            "width": 0.407331,
+            "height": 0.016365
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.739943,
+            "width": 0.407968,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512371,
+            "y": 0.755037,
+            "width": 0.408199,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.770132,
+            "width": 0.407055,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.512941,
+            "y": 0.785227,
+            "width": 0.267688,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.621608,
+            "y": 0.810886,
+            "width": 0.055621,
+            "height": 0.015158
+          },
+          {
+            "page": 4,
+            "x": 0.686873,
+            "y": 0.819395,
+            "width": 0.194808,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_08_roofline_compute_bound_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Qui sfatiamo un riflesso condizionato portato dagli LLM.</p><p>Quando generi testo token per token in batch-1 sei limitato dalla banda memoria (`273 GB/s` su Spark). Ma su un video `1280×768` il DiT processa `36.000` token tutti insieme: leggere `21.2 GB` di pesi richiede `78 ms`, mentre le moltiplicazioni nei Tensor Core durano quasi `10 secondi`.</p><p>Quindi siamo profondamente compute-bound: i bit contano soprattutto perché sbloccano Tensor Core `s8` da `2×` throughput rispetto a `BF16`.</p>",
+          "text": "Qui sfatiamo un riflesso condizionato portato dagli LLM.\n\nQuando generi testo token per token in batch-1 sei limitato dalla banda memoria (`273 GB/s` su Spark). Ma su un video `1280×768` il DiT processa `36.000` token tutti insieme: leggere `21.2 GB` di pesi richiede `78 ms`, mentre le moltiplicazioni nei Tensor Core durano quasi `10 secondi`.\n\nQuindi siamo profondamente compute-bound: i bit contano soprattutto perché sbloccano Tensor Core `s8` da `2×` throughput rispetto a `BF16`.",
+          "createdAt": "2026-12-09T16:08:00.000Z",
+          "updatedAt": "2026-12-09T16:08:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:08:00.000Z",
+      "updatedAt": "2026-12-09T16:08:00.000Z"
+    },
+    {
+      "id": "ann_09_w4a4_ptxas_emulation",
+      "type": "text",
+      "color": "#4c8dff",
+      "content": {
+        "text": "We also note a Blackwell ISA constraint verified via cuobjdump and L0 benchmarks: integer mma.sync.m16n8k64.s4.s4 (W4A4) lacks native SASS on sm_90+ and is PTXAS-emulated at 25.9 TOPS (∼ 10× slower than s8 MMA), making W4A8 the fastest integer path on GB10 today.",
+        "image": null
+      },
+      "position": {
+        "page": 5,
+        "boundingRect": {
+          "page": 5,
+          "x": 0.079462,
+          "y": 0.310665,
+          "width": 0.408083,
+          "height": 0.090632
+        },
+        "rects": [
+          {
+            "page": 5,
+            "x": 0.466108,
+            "y": 0.310665,
+            "width": 0.020957,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.079998,
+            "y": 0.32576,
+            "width": 0.407061,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.079998,
+            "y": 0.340854,
+            "width": 0.407547,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.079462,
+            "y": 0.355949,
+            "width": 0.407598,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.079998,
+            "y": 0.371045,
+            "width": 0.407061,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.079998,
+            "y": 0.38614,
+            "width": 0.253086,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_09_w4a4_ptxas_emulation_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Una scoperta puramente hardware su GB10 (`sm_121`): l'istruzione intera `INT4×INT4` (`W4A4`) non ha SASS nativo su queste architetture e viene emulata via PTXAS a soli `25.9 TOPS` (~10× più lenta di `INT8`).</p><p>Ecco perché oggi su Spark la configurazione sensata è `W4A8` (pesi a 4 bit in RAM, calcolo in `s8`), in attesa di sfruttare `NVFP4` nativo.</p>",
+          "text": "Una scoperta puramente hardware su GB10 (`sm_121`): l'istruzione intera `INT4×INT4` (`W4A4`) non ha SASS nativo su queste architetture e viene emulata via PTXAS a soli `25.9 TOPS` (~10× più lenta di `INT8`).\n\nEcco perché oggi su Spark la configurazione sensata è `W4A8` (pesi a 4 bit in RAM, calcolo in `s8`), in attesa di sfruttare `NVFP4` nativo.",
+          "createdAt": "2026-12-09T16:09:00.000Z",
+          "updatedAt": "2026-12-09T16:09:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:09:00.000Z",
+      "updatedAt": "2026-12-09T16:09:00.000Z"
+    },
+    {
+      "id": "ann_10_q1_vs_q2_native5",
+      "type": "text",
+      "color": "#f2c94c",
+      "content": {
+        "text": "Crucially, unlike the full 25-step baseline (Q1), native-resolution IQA-Nat5 during partial refinement from 8-step W4A8 drafts also shows zero detectable BF16 advantage: deltas are +0.0034 [−0.0075, +0.0142] (t p = 0.513), −0.0012 [−0.0143, +0.0120] (t p = 0.850), and −0.0097 [−0.0316, +0.0122] (t p = 0.349).",
+        "image": null
+      },
+      "position": {
+        "page": 5,
+        "boundingRect": {
+          "page": 5,
+          "x": 0.54501,
+          "y": 0.092963,
+          "width": 0.377686,
+          "height": 0.106281
+        },
+        "rects": [
+          {
+            "page": 5,
+            "x": 0.821276,
+            "y": 0.092963,
+            "width": 0.101419,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.108059,
+            "width": 0.374494,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.123153,
+            "width": 0.374508,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.54501,
+            "y": 0.138248,
+            "width": 0.377685,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.153343,
+            "width": 0.374503,
+            "height": 0.015712
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.168438,
+            "width": 0.376538,
+            "height": 0.015712
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.183532,
+            "width": 0.331715,
+            "height": 0.015712
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_10_q1_vs_q2_native5_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Mettere insieme Q1 e Q2 chiarisce tutta la storia.</p><p>A 25 step pieni `IQA-Nat5` vede un vantaggio netto del render `BF16` su quello `W4A8` (`+0.0745`, `p = 0.0083`), quindi il micro-dettaglio mancante non era un'illusione. Ma una volta generato il draft a 8 step, né `W4A8` né `BF16` spostano più `IQA-Nat5` (`0.2915` resta fermo).</p>",
+          "text": "Mettere insieme Q1 e Q2 chiarisce tutta la storia.\n\nA 25 step pieni `IQA-Nat5` vede un vantaggio netto del render `BF16` su quello `W4A8` (`+0.0745`, `p = 0.0083`), quindi il micro-dettaglio mancante non era un'illusione. Ma una volta generato il draft a 8 step, né `W4A8` né `BF16` spostano più `IQA-Nat5` (`0.2915` resta fermo).",
+          "createdAt": "2026-12-09T16:10:00.000Z",
+          "updatedAt": "2026-12-09T16:10:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:10:00.000Z",
+      "updatedAt": "2026-12-09T16:10:00.000Z"
+    },
+    {
+      "id": "ann_11_same_vae_and_rng",
+      "type": "text",
+      "color": "#f2c94c",
+      "content": {
+        "text": "Notably, this inter-arm distance (0.0563) is comparable in magnitude to each refiner’s distance from the draft (0.0580 and 0.0620), indicating that the two refiners are not pixelwise near-identical; because Tela and ComfyUI draw independent Gaussian noise realizations (ϵ v , ϵ a ) during re-noising and no same-arm different-noise-seed floor was run, this direct distance conflates weight-precision divergence with independent re-noising RNG draws.",
+        "image": null
+      },
+      "position": {
+        "page": 5,
+        "boundingRect": {
+          "page": 5,
+          "x": 0.545498,
+          "y": 0.572094,
+          "width": 0.377207,
+          "height": 0.135917
+        },
+        "rects": [
+          {
+            "page": 5,
+            "x": 0.865452,
+            "y": 0.572094,
+            "width": 0.056588,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.587189,
+            "width": 0.377207,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.602284,
+            "width": 0.374503,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.617379,
+            "width": 0.3745,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.632474,
+            "width": 0.377207,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.647569,
+            "width": 0.374503,
+            "height": 0.015711
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.662664,
+            "width": 0.374494,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.677758,
+            "width": 0.374501,
+            "height": 0.015158
+          },
+          {
+            "page": 5,
+            "x": 0.545498,
+            "y": 0.692853,
+            "width": 0.234854,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_11_same_vae_and_rng_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Questa è una precisazione importante di onestà sperimentale.</p><p>I due refine distano tra loro `0.0563` di LPIPS — quasi quanto ciascuno dista dal draft (`0.058–0.062`) — quindi non producono frame quasi identici. Il motivo è che `Tela` (RNG C++/CUDA) e ComfyUI (RNG PyTorch) estraggono rumore Gaussiano indipendente al re-noising: senza un test stesso-motore con seed di rumore diverso, quella distanza mescola bit e RNG.</p>",
+          "text": "Questa è una precisazione importante di onestà sperimentale.\n\nI due refine distano tra loro `0.0563` di LPIPS — quasi quanto ciascuno dista dal draft (`0.058–0.062`) — quindi non producono frame quasi identici. Il motivo è che `Tela` (RNG C++/CUDA) e ComfyUI (RNG PyTorch) estraggono rumore Gaussiano indipendente al re-noising: senza un test stesso-motore con seed di rumore diverso, quella distanza mescola bit e RNG.",
+          "createdAt": "2026-12-09T16:11:00.000Z",
+          "updatedAt": "2026-12-09T16:11:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:11:00.000Z",
+      "updatedAt": "2026-12-09T16:11:00.000Z"
+    },
+    {
+      "id": "ann_12_orthogonal_5arm_attribution",
+      "type": "text",
+      "color": "#57c785",
+      "content": {
+        "text": "Table 3 and Figure 2 orthogonally separate weight precision, flow-shift, and ODE solver across all five arms on Seed 1 (n = 6):",
+        "image": null
+      },
+      "position": {
+        "page": 7,
+        "boundingRect": {
+          "page": 7,
+          "x": 0.079413,
+          "y": 0.13416,
+          "width": 0.407652,
+          "height": 0.045347
+        },
+        "rects": [
+          {
+            "page": 7,
+            "x": 0.210953,
+            "y": 0.13416,
+            "width": 0.27611,
+            "height": 0.015158
+          },
+          {
+            "page": 7,
+            "x": 0.079413,
+            "y": 0.149254,
+            "width": 0.407652,
+            "height": 0.015158
+          },
+          {
+            "page": 7,
+            "x": 0.079998,
+            "y": 0.164349,
+            "width": 0.123263,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_12_orthogonal_5arm_attribution_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Questo blocco separa finalmente i tre fattori che all'inizio erano mescolati:</p><p>- **Flow-shift** (`3/1.5 → 12/3`): guida il `51%–79%` del drift visivo rispetto alla bozza.<br>- **Solver** (`Euler → res_multistep`): aggiunge un altro `13%–33%`.<br>- **Precisione** (`W4A8 → BF16`): a `shift 3/1.5` è un null delimitato (`n=12`), mentre a `shift 12/3` (`n=6`) l'intervallo è ancora largo e il salto `CLIP-IQA` resta esplorativo.</p>",
+          "text": "Questo blocco separa finalmente i tre fattori che all'inizio erano mescolati:\n\n- **Flow-shift** (`3/1.5 → 12/3`): guida il `51%–79%` del drift visivo rispetto alla bozza.\n- **Solver** (`Euler → res_multistep`): aggiunge un altro `13%–33%`.\n- **Precisione** (`W4A8 → BF16`): a `shift 3/1.5` è un null delimitato (`n=12`), mentre a `shift 12/3` (`n=6`) l'intervallo è ancora largo e il salto `CLIP-IQA` resta esplorativo.",
+          "createdAt": "2026-12-09T16:12:00.000Z",
+          "updatedAt": "2026-12-09T16:12:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:12:00.000Z",
+      "updatedAt": "2026-12-09T16:12:00.000Z"
+    },
+    {
+      "id": "ann_13_av_divergence_and_a6",
+      "type": "text",
+      "color": "#f2c94c",
+      "content": {
+        "text": "In MiniMax-H3 at 1280 × 768 (124 frames), stereo audio tokens constitute only ∼1.15% of the joint sequence (414 audio rows out of 36,000 packed rows). To measure whether audio and video diverge symmetrically under low-step/low-bit approximation, we aligned intermediate unscaled latent trajectories across all six Seed 1 prompts (P01–P06) on matched base flow times t v ∈ [1.0, 0.0] between an exploratory Track A 8-step FastH3 INT8 draft (ComfyUI TensorFold, 21.2 GB weights, 80% VSA sparsity, shift v = 10.0, shift a = 3.0) and 25-step FL2VA BF16 trajectories (shift v = 12.0, shift a = 3.0; Figure 3).",
+        "image": null
+      },
+      "position": {
+        "page": 7,
+        "boundingRect": {
+          "page": 7,
+          "x": 0.512941,
+          "y": 0.658008,
+          "width": 0.409758,
+          "height": 0.166106
+        },
+        "rects": [
+          {
+            "page": 7,
+            "x": 0.512941,
+            "y": 0.658008,
+            "width": 0.409753,
+            "height": 0.015158
+          },
+          {
+            "page": 7,
+            "x": 0.512941,
+            "y": 0.673103,
+            "width": 0.407057,
+            "height": 0.015158
+          },
+          {
+            "page": 7,
+            "x": 0.512941,
+            "y": 0.688198,
+            "width": 0.407055,
+            "height": 0.015158
+          },
+          {
+            "page": 7,
+            "x": 0.512941,
+            "y": 0.703292,
+            "width": 0.409758,
+            "height": 0.015158
+          },
+          {
+            "page": 7,
+            "x": 0.512941,
+            "y": 0.718387,
+            "width": 0.407055,
+            "height": 0.015158
+          },
+          {
+            "page": 7,
+            "x": 0.512941,
+            "y": 0.733482,
+            "width": 0.407653,
+            "height": 0.015158
+          },
+          {
+            "page": 7,
+            "x": 0.512941,
+            "y": 0.748578,
+            "width": 0.407056,
+            "height": 0.015711
+          },
+          {
+            "page": 7,
+            "x": 0.512941,
+            "y": 0.763672,
+            "width": 0.409093,
+            "height": 0.015158
+          },
+          {
+            "page": 7,
+            "x": 0.512941,
+            "y": 0.778767,
+            "width": 0.407061,
+            "height": 0.015711
+          },
+          {
+            "page": 7,
+            "x": 0.512941,
+            "y": 0.793862,
+            "width": 0.409756,
+            "height": 0.015711
+          },
+          {
+            "page": 7,
+            "x": 0.512941,
+            "y": 0.808957,
+            "width": 0.042488,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_13_av_divergence_and_a6_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>L'audio occupa appena l'1,15% dei token totali (`414` su `36.000`), ma sui prompt con parlato o rumore ambientale a banda larga (`P04` bosco/torrente, `P01` dialogo) diverge fino a `2.15×` più veloce del video durante il denoising.</p><p>Provare a compensare forzando dall'esterno uno shift audio asimmetrico (`A6`) manda fuori distribuzione la tabella `adaln_t_table` e fa collassare l'audio a `-27.78 dBFS`.</p>",
+          "text": "L'audio occupa appena l'1,15% dei token totali (`414` su `36.000`), ma sui prompt con parlato o rumore ambientale a banda larga (`P04` bosco/torrente, `P01` dialogo) diverge fino a `2.15×` più veloce del video durante il denoising.\n\nProvare a compensare forzando dall'esterno uno shift audio asimmetrico (`A6`) manda fuori distribuzione la tabella `adaln_t_table` e fa collassare l'audio a `-27.78 dBFS`.",
+          "createdAt": "2026-12-09T16:13:00.000Z",
+          "updatedAt": "2026-12-09T16:13:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:13:00.000Z",
+      "updatedAt": "2026-12-09T16:13:00.000Z"
+    },
+    {
+      "id": "ann_14_eval_pitfalls_snr_laplacian",
+      "type": "text",
+      "color": "#4c8dff",
+      "content": {
+        "text": "To verify that our native-crop IQA-Nat5 metric does not share this failure mode, we perturbed all six Seed 1 A1 1280 × 768 clips (240 native 224 × 224 crops/condition) with additive i.i.d. Gaussian noise (σ ∈ {5, 15, 30}) and Gaussian blur (σ ∈ {1.0, 2.0, 4.0}). Under additive noise, Laplacian variance explodes 22.5× (300.7 → 513.7 → 2080.6 → 6767.6), whereas IQA-Nat5 drops monotonically (0.3440 → 0.2829 → 0.1783 → 0.1250), confirming strong resistance to noise false positives. Under mild blur (σ = 1.0), IQA-Nat5 drops appropriately (0.3440 → 0.3052, −0.0388), while severe blur (σ ≥ 2.0, Laplacian ≤ 6.06) causes IQA-Nat5 to rebound slightly (0.3672, 0.3654) because extreme high-frequency smoothing triggers CLIP-IQA’s \"Clean photo\" pole over \"Noisy photo\".",
+        "image": null
+      },
+      "position": {
+        "page": 9,
+        "boundingRect": {
+          "page": 9,
+          "x": 0.111743,
+          "y": 0.702373,
+          "width": 0.378024,
+          "height": 0.225933
+        },
+        "rects": [
+          {
+            "page": 9,
+            "x": 0.112052,
+            "y": 0.702373,
+            "width": 0.375008,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.112557,
+            "y": 0.717468,
+            "width": 0.37499,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.111743,
+            "y": 0.732563,
+            "width": 0.376406,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.111971,
+            "y": 0.747657,
+            "width": 0.375086,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.112557,
+            "y": 0.762752,
+            "width": 0.376538,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.112557,
+            "y": 0.777848,
+            "width": 0.374496,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.11215,
+            "y": 0.792943,
+            "width": 0.377605,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.112557,
+            "y": 0.808037,
+            "width": 0.37721,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.112557,
+            "y": 0.823132,
+            "width": 0.377201,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.112557,
+            "y": 0.838227,
+            "width": 0.375077,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.11202,
+            "y": 0.853321,
+            "width": 0.377075,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.112557,
+            "y": 0.868417,
+            "width": 0.375077,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.11202,
+            "y": 0.883512,
+            "width": 0.377734,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.112557,
+            "y": 0.898607,
+            "width": 0.374776,
+            "height": 0.015158
+          },
+          {
+            "page": 9,
+            "x": 0.112557,
+            "y": 0.915123,
+            "width": 0.130962,
+            "height": 0.013183
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_14_eval_pitfalls_snr_laplacian_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>Due lezioni durevoli sulle metriche nei modelli generativi:</p><p>1. Con fasi scorrelate, l'SNR della waveform premia il silenzio (`~0 dB`) più di un parlato sano (`~-3 dB`).<br>2. La varianza Laplaciana esplode di `22.5×` aggiungendo rumore Gaussiano, mentre `IQA-Nat5` crolla monotonicamente (`0.344 → 0.125`) — ma risale con blur severo (`σ ≥ 2`) scambiando la perdita di grana per immagine 'pulita'.</p>",
+          "text": "Due lezioni durevoli sulle metriche nei modelli generativi:\n\n1. Con fasi scorrelate, l'SNR della waveform premia il silenzio (`~0 dB`) più di un parlato sano (`~-3 dB`).\n2. La varianza Laplaciana esplode di `22.5×` aggiungendo rumore Gaussiano, mentre `IQA-Nat5` crolla monotonicamente (`0.344 → 0.125`) — ma risale con blur severo (`σ ≥ 2`) scambiando la perdita di grana per immagine 'pulita'.",
+          "createdAt": "2026-12-09T16:14:00.000Z",
+          "updatedAt": "2026-12-09T16:14:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:14:00.000Z",
+      "updatedAt": "2026-12-09T16:14:00.000Z"
+    },
+    {
+      "id": "ann_15_speedup_decomposition",
+      "type": "text",
+      "color": "#57c785",
+      "content": {
+        "text": "This decomposition highlights a broader systems lesson: weightand-activation precision (W4A8 vs. BF16, ∼ 2×/step) is a comparatively modest drafting lever next to step-count distillation (∼ 3×: 8 vs. 25 steps) and spatial resolution reduction (≥ 4×: 480p drafting followed by 3D latent upscaling to 768p).",
+        "image": null
+      },
+      "position": {
+        "page": 11,
+        "boundingRect": {
+          "page": 11,
+          "x": 0.07943,
+          "y": 0.140025,
+          "width": 0.410333,
+          "height": 0.075537
+        },
+        "rects": [
+          {
+            "page": 11,
+            "x": 0.079495,
+            "y": 0.140025,
+            "width": 0.410268,
+            "height": 0.015158
+          },
+          {
+            "page": 11,
+            "x": 0.079998,
+            "y": 0.155119,
+            "width": 0.409757,
+            "height": 0.015158
+          },
+          {
+            "page": 11,
+            "x": 0.079998,
+            "y": 0.169761,
+            "width": 0.407065,
+            "height": 0.016365
+          },
+          {
+            "page": 11,
+            "x": 0.079462,
+            "y": 0.184856,
+            "width": 0.40986,
+            "height": 0.016365
+          },
+          {
+            "page": 11,
+            "x": 0.07943,
+            "y": 0.200403,
+            "width": 0.36357,
+            "height": 0.015158
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": "ann_15_speedup_decomposition_c1",
+          "parentId": null,
+          "isAi": false,
+          "prompt": null,
+          "html": "<p>La sintesi pratica più utile per chi costruisce un prodotto reale.</p><p>Se l'utente scarta il 70% delle bozze prima di approvarne una, l'83% del tempo totale di sessione se ne va nel loop di drafting, non nel refine.</p><p>Quindi passare da 16 a 4 bit (`~2×`) è solo il punto di partenza: la vera leva interattiva sta nel ridurre gli step della bozza (`~3×`) e la risoluzione iniziale (`≥4×`).</p>",
+          "text": "La sintesi pratica più utile per chi costruisce un prodotto reale.\n\nSe l'utente scarta il 70% delle bozze prima di approvarne una, l'83% del tempo totale di sessione se ne va nel loop di drafting, non nel refine.\n\nQuindi passare da 16 a 4 bit (`~2×`) è solo il punto di partenza: la vera leva interattiva sta nel ridurre gli step della bozza (`~3×`) e la risoluzione iniziale (`≥4×`).",
+          "createdAt": "2026-12-09T16:15:00.000Z",
+          "updatedAt": "2026-12-09T16:15:00.000Z",
+          "replies": []
+        }
+      ],
+      "commentCount": 1,
+      "createdAt": "2026-12-09T16:15:00.000Z",
+      "updatedAt": "2026-12-09T16:15:00.000Z"
+    }
+  ]
+}
