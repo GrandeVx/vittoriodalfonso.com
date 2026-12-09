@@ -9,14 +9,18 @@ const copy = {
     hello: "Ciao, sono Vittorio.",
     headline: "Creo progetti digitali con persone curiose.",
     intro:
-      "Sono Vittorio, sviluppatore full-stack. Sto completando la laurea in Informatica all’Università di Salerno. Con Metrica lavoro da remoto, aperto anche a clienti internazionali, come consulente continuativo o seguendo i progetti dei clienti nel tempo.",
+      "Ho iniziato a lavorare come sviluppatore mentre studiavo Informatica a Salerno, e non ho più smesso. Ho progettato e costruito ",
     fireFeed:
-      " di Connecteed ho progettato una pipeline ETL che integra le API di Amazon nella piattaforma. Per ",
+      ", la piattaforma che porta i cataloghi dei venditori online su Amazon, eBay, Shopify, Temu e altri marketplace, e ne gestisce ordini e spedizioni con i corrieri. Ho costruito anche la piattaforma di ",
     koala:
-      " ho curato la parte tecnica di una piattaforma B2C per le comunità energetiche rinnovabili. Con un socio designer sviluppo ",
-    balance: ", un’app per gestire le spese personali.",
-    approach:
-      "Prima di scrivere codice cerco di capire come funziona il tuo business: per Koala ho studiato il mercato energetico, non solo l’architettura. Uso l’AI ogni giorno, anche con modelli che faccio girare in locale, per costruire più velocemente. E racconto quello che costruisco su YouTube.",
+      " per le comunità energetiche, dove prima di scrivere codice ho dovuto capire come funziona il mercato dell’energia. Da studente sono diventato coautore di un ",
+    paper:
+      ", e ho comprato un piccolo supercomputer per far girare l’AI in camera mia. Con un socio designer sto costruendo ",
+    balance:
+      ": non tutto è andato come speravamo, ma ci stiamo ancora provando. Racconto tutto quello che imparo su ",
+    paperLink: "paper sui numeri primi gemelli",
+    closing:
+      "Oggi, con Metrica, costruisco software per chi vuole qualcuno che parta dal problema.",
     bookingLabel: "Lavoriamo insieme",
     bookingTitle: "Parliamone.",
     bookingDescription:
@@ -30,14 +34,18 @@ const copy = {
     hello: "Hey, I’m Vittorio.",
     headline: "I build cool digital projects with curious people.",
     intro:
-      "I’m Vittorio, a full-stack developer finishing my Computer Science degree at the University of Salerno. Through Metrica I work fully remote and I’m open to international clients, either as an ongoing consultant or by taking care of a client’s projects over time.",
+      "I started working as a developer while studying Computer Science in Salerno, and never stopped. I designed and built ",
     fireFeed:
-      " I designed an ETL pipeline that brings Amazon’s APIs into the platform. For ",
+      ", a platform that takes online sellers’ catalogs to Amazon, eBay, Shopify, Temu and other marketplaces, and handles their orders and shipping with carriers. I also built ",
     koala:
-      " I led the technical side of a B2C platform for renewable energy communities. With a designer partner I’m building ",
-    balance: ", a personal finance app.",
-    approach:
-      "Before I write any code, I try to understand how your business actually works. At Koala I studied the energy market, not just the architecture. I use AI every day, including models I run locally, to build faster. And I share what I build on YouTube.",
+      "’s platform for energy communities, where I had to understand how the energy market works before writing a line of code. As a student I co-authored a ",
+    paper:
+      ", and I bought a small supercomputer to run AI in my bedroom. With a designer partner I’m building ",
+    balance:
+      ": not everything has gone the way we hoped, but we’re still trying. I share everything I learn on ",
+    paperLink: "paper on twin primes",
+    closing:
+      "Today, through Metrica, I build software for people who want someone who starts from the problem.",
     bookingLabel: "Let’s work together",
     bookingTitle: "Let’s talk.",
     bookingDescription:
@@ -126,9 +134,6 @@ export default function FreelanceHome({ lang }: { lang: Locale }) {
       >
         <p className="text-pretty text-lg leading-[1.6] -tracking-wide md:text-[1.35rem]">
           {content.intro}
-        </p>
-        <p className="mt-6 text-pretty text-lg leading-[1.6] -tracking-wide md:text-[1.35rem]">
-          {lang === "it" ? "Per " : "For Connecteed’s "}
           <a
             href="https://fire-feed.com"
             target="_blank"
@@ -166,6 +171,13 @@ export default function FreelanceHome({ lang }: { lang: Locale }) {
           </a>
           {content.koala}
           <Link
+            href={`/${lang}/project/PrimeNumberResearch`}
+            className="font-medium text-primary hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
+          >
+            {content.paperLink}
+          </Link>
+          {content.paper}
+          <Link
             href={`/${lang}/project/Balance`}
             className="inline-flex items-center gap-1 align-[-0.15em] font-medium leading-none text-primary hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
           >
@@ -181,9 +193,27 @@ export default function FreelanceHome({ lang }: { lang: Locale }) {
             Balance
           </Link>
           {content.balance}
+          <a
+            href="https://www.youtube.com/@vittodal"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 align-[-0.15em] font-medium leading-none text-primary hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
+          >
+            <span className="inline-flex size-6 items-center justify-center rounded-md bg-[#ff0033]">
+              <Image
+                src="/assets/freelance/youtube.svg"
+                alt=""
+                width={16}
+                height={16}
+                className="size-4"
+              />
+            </span>
+            YouTube
+          </a>
+          .
         </p>
-        <p className="mt-6 text-pretty text-lg leading-[1.6] -tracking-wide md:text-[1.35rem]">
-          {content.approach}
+        <p className="mt-8 text-pretty text-lg font-medium leading-[1.6] -tracking-wide text-primary md:text-[1.35rem]">
+          {content.closing}
         </p>
       </section>
       <section
