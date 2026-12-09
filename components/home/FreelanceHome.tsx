@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n-config";
-import HomeVariantSwitch from "./HomeVariantSwitch";
 
 const bookingUrl = "https://cal.com/vittorio-d-alfonso-yqemdp/30min";
 
@@ -52,12 +51,33 @@ const copy = {
 
 const socialLinks = [
   {
+    label: "YouTube",
+    handle: "@vittodal",
+    href: "https://www.youtube.com/@vittodal",
+    icon: "youtube",
+    iconClass: "bg-[#ff0033]",
+  },
+  {
     label: "Instagram",
     handle: "@vittodalfo",
     href: "https://instagram.com/vittodalfo",
+    icon: "instagram",
+    iconClass: "bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5]",
   },
-  { label: "X", handle: "@vittoIam", href: "https://twitter.com/vittoIam" },
-  { label: "GitHub", handle: "GrandeVx", href: "https://github.com/GrandeVx" },
+  {
+    label: "X",
+    handle: "@vittoIam",
+    href: "https://twitter.com/vittoIam",
+    icon: "x",
+    iconClass: "bg-black",
+  },
+  {
+    label: "GitHub",
+    handle: "GrandeVx",
+    href: "https://github.com/GrandeVx",
+    icon: "github",
+    iconClass: "bg-[#24292f]",
+  },
 ];
 
 export default function FreelanceHome({ lang }: { lang: Locale }) {
@@ -65,11 +85,10 @@ export default function FreelanceHome({ lang }: { lang: Locale }) {
   const emailUrl = `mailto:v.dalfonso@metrica.dev?subject=${encodeURIComponent(lang === "it" ? "Parliamo del tuo progetto" : "Let's talk about your project")}`;
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[760px] flex-col items-center px-5 pb-28 pt-24 text-center md:px-8 md:pt-28">
-      <HomeVariantSwitch lang={lang} variant="freelance" />
-      <header className="mt-8 w-full">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[680px] flex-col items-center px-5 py-28 text-center md:px-8 md:pt-36">
+      <header className="w-full">
         <p className="mb-6 text-sm text-muted">{content.hello}</p>
-        <h1 className="page-display-title text-balance text-[clamp(2.7rem,6.3vw,5.25rem)] leading-[1.04]">
+        <h1 className="page-display-title text-balance text-[clamp(2.7rem,5vw,4.5rem)] leading-[1.04]">
           {content.headline}
         </h1>
         <nav
@@ -82,17 +101,27 @@ export default function FreelanceHome({ lang }: { lang: Locale }) {
               href={social.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm transition-colors hover:bg-primary hover:text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
+              aria-label={`${social.label} ${social.handle}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-3 text-sm transition-colors hover:bg-primary hover:text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
             >
-              <span className="font-medium">{social.label}</span>
-              <span className="opacity-65">{social.handle}</span>
-              <span aria-hidden="true">↗</span>
+              <span
+                className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full ${social.iconClass}`}
+              >
+                <Image
+                  src={`/assets/freelance/${social.icon}.svg`}
+                  alt=""
+                  width={15}
+                  height={15}
+                  className="size-[15px]"
+                />
+              </span>
+              <span className="font-medium">{social.handle}</span>
             </a>
           ))}
         </nav>
       </header>
       <section
-        className="mt-20 max-w-[620px]"
+        className="mt-16 max-w-[600px] text-muted"
         aria-label={lang === "it" ? "Su di me" : "About me"}
       >
         <p className="text-pretty text-lg leading-[1.6] -tracking-wide md:text-[1.35rem]">
@@ -104,8 +133,17 @@ export default function FreelanceHome({ lang }: { lang: Locale }) {
             href="https://fire-feed.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="decoration-primary/30 underline underline-offset-4 hover:text-selected"
+            className="inline-flex items-center gap-1 align-[-0.15em] font-medium leading-none text-primary hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
           >
+            <span className="inline-flex size-6 items-center justify-center rounded-md bg-[#082c1d]">
+              <Image
+                src="/assets/freelance/firefeed.svg"
+                alt=""
+                width={17}
+                height={17}
+                className="size-[17px] object-contain"
+              />
+            </span>
             FireFeed
           </a>
           {content.fireFeed}
@@ -113,15 +151,33 @@ export default function FreelanceHome({ lang }: { lang: Locale }) {
             href="https://koala.it"
             target="_blank"
             rel="noopener noreferrer"
-            className="decoration-primary/30 underline underline-offset-4 hover:text-selected"
+            className="inline-flex items-center gap-1 align-[-0.15em] font-medium leading-none text-primary hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
           >
+            <span className="inline-flex size-6 items-center justify-center rounded-md bg-[#e6f4e7]">
+              <Image
+                src="/assets/freelance/koala.svg"
+                alt=""
+                width={20}
+                height={20}
+                className="size-5 object-contain"
+              />
+            </span>
             Koala
           </a>
           {content.koala}
           <Link
             href={`/${lang}/project/Balance`}
-            className="decoration-primary/30 underline underline-offset-4 hover:text-selected"
+            className="inline-flex items-center gap-1 align-[-0.15em] font-medium leading-none text-primary hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
           >
+            <span className="inline-flex size-6 items-center justify-center rounded-md bg-[#0d6dfd]">
+              <Image
+                src="/assets/freelance/balance.png"
+                alt=""
+                width={20}
+                height={20}
+                className="size-5 object-contain"
+              />
+            </span>
             Balance
           </Link>
           {content.balance}
