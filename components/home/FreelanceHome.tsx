@@ -208,15 +208,16 @@ export default function FreelanceHome({ lang }: { lang: Locale }) {
           {content.balanceLead}
           <Link
             href={`/${lang}/project/Balance`}
-            className="inline-flex items-center rounded-md bg-[#10131b] px-2 py-1 align-[-0.2em] hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
+            className="inline-flex items-center gap-1 align-[-0.15em] font-medium leading-none text-primary hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
           >
             <Image
-              src="/assets/freelance/balance-wordmark.png"
-              alt="Balance"
-              width={124}
-              height={16}
-              className="h-4 w-auto"
+              src="/assets/freelance/balance.svg"
+              alt=""
+              width={24}
+              height={24}
+              className="size-6 rounded-md"
             />
+            Balance
           </Link>
           {content.balance}
           <em className={`${accent.className} text-[1.13em] text-primary`}>
