@@ -1,0 +1,170 @@
+---
+title: "Bits, Shifts, and Solvers: Disentangling Weight Precision from Schedule and Integrator Confounds in Audio-Video Diffusion Refinement"
+description: "Quando rifinisci un video generato a 4 bit portandolo a 16 bit non ottieni alcun guadagno percettivo misurabile: la micro-texture si decide nei primi step, mentre quasi tutto il resto viene da schedule e solver."
+abstract: "Quando rifinisci un video generato a 4 bit portandolo a 16 bit non ottieni alcun guadagno percettivo misurabile: la micro-texture si decide nei primi step, mentre quasi tutto il resto viene da schedule e solver."
+kind: "paper"
+paperYear: 2026
+sourceId: "h3-bits-shifts-solvers-2026"
+pdf: "/journey/papers/bits-shifts-and-solvers.pdf"
+annotations: "/journey/data/bits-shifts-and-solvers.json"
+sourceUrl: ""
+language: "it"
+date: "2026-12-09"
+order: 12
+authors: ["Vittorio D'Alfonso"]
+---
+### Da dove parte l'idea
+
+Quando fai generazione video+audio in locale con modelli da 20+ miliardi di parametri su una macchina come la DGX Spark, un render completo a 25 step in BF16 richiede quasi 15 minuti. Se stai iterando su un prompt e scarti diverse bozze prima di trovare quella giusta, aspettare così tanto ogni volta diventa impraticabile.
+
+L'idea di partenza sembrava ovvia: fai una bozza veloce a 8 step in 4 bit (`W4A8`) per approvare scena e movimento, e poi rilanci solo gli ultimi step di rifinitura in 16 bit (`BF16`) partendo dal latente pulito, così da recuperare il micro-dettaglio pagando il costo pieno solo sulla take buona.
+
+### Che cosa ho scoperto controllando le variabili
+
+Appena ho messo in piedi il ponte latente tra i due motori (`Tela` e ComfyUI) e ho allineato esattamente i nodi di rumore e l'integratore ODE, il risultato è stato l'opposto dell'intuizione iniziale. A parità di schedule (`shift 3/1.5`, Euler), passare a 16 bit nel refine non porta alcun miglioramento misurabile né sul frame intero, né sui crop 1:1 a risoluzione nativa, né sull'audio, né al blind A/B test. Restare in 4 bit costa quasi metà della RAM (`~42 GB` contro `~78 GB`) ed è `1.33×–1.56×` più veloce.
+
+La cosa più interessante è emersa guardando i crop a risoluzione nativa (`IQA-Nat5`) sui render completi a 25 step: lì un divario tra la pipeline `BF16` piena e quella `W4A8` piena esiste (`0.349` contro `0.274`), ma **nessuna rifinitura parziale dalla bozza a 8 step riesce a recuperarlo**. La micro-texture si decide nella parte iniziale della traiettoria che il draft sostituisce.
+
+### Perché questo lavoro mi rimane utile
+
+Al netto dei numeri su MiniMax-H3, questo esperimento mi lascia tre lezioni pratiche di metodo:
+- nei benchmark tra motori diversi è facilissimo attribuire ai **bit** differenze che arrivano invece da **flow-shift** (51%–79% del drift) e **solver** (13%–33%);
+- le metriche veloci come `waveform SNR` e varianza Laplaciana possono premiare rispettivamente il silenzio e il rumore ad alta frequenza;
+- nei workflow interattivi con molte bozze scartate, ridurre gli step e la risoluzione del draft sposta molto di più che ottimizzare solo la precisione dei pesi.
+
+## Appunti di lettura
+
+Le note seguenti accompagnano la lettura del paper e restano collegate alle coordinate del PDF nel file delle annotazioni.
+
+### Nota · pagina 1
+
+> On full 25-step trajectories (Q1), unscaled native-resolution 224 × 224 5-crop CLIP-IQA (IQA-Nat5) reveals a significant micro-texture gap between full 25-step BF16 and 25-step W4A8 (0.3488 vs. 0.2743, ∆ = +0.0745 [+0.0291, +0.1198], t p = 0.0083)—a gap that cannot be attributed to bit-width alone because default 25-step pipelines co-vary precision, shift, solver, sparsity, and scene RNG. Crucially, however, no partial refinement recovers it: across every horizon t ∗ , precision, shift, and solver, IQA-Nat5 remains locked at the 8-step W4A8 draft level (0.2915 on n = 12; 0.256–0.273 on Seed 1), showing that highfrequency texture is decided in the early trajectory steps replaced by the draft rather than recoverable during refinement.
+
+Questo è il risultato che ribalta la domanda di partenza.
+
+Il divario di micro-dettaglio tra il render pieno a 25 step e quello a 4 bit esiste davvero a risoluzione nativa (`0.3488` vs `0.2743`), ma quando parti da una bozza a 8 step nessuna rifinitura riesce a recuperarlo, nemmeno andando a `BF16` o aumentando il rumore di re-noising.
+
+In pratica la texture fine si decide nei primi step che la bozza sostituisce, non nella coda finale.
+
+### Nota · pagina 1
+
+> A natural acceleration strategy is cross-precision draft-andrefine: run an 8-step quantized draft (e.g., 4-bit weights with 8-bit activations, W4A8) for rapid previewing, then hand the approved latent state to a 16-bit BF16 refiner for the final N ref = ⌈t ∗ · 25⌉ denoising steps via Rectified Flow renoising [5, 7, 8]. Intuitively, cross-precision refinement should combine low-bit drafting speed with full-precision visual and acoustic fidelity.
+
+Qui c'è l'ipotesi intuitiva da cui sono partito: usare i 4 bit per esplorare velocemente la scena e pagare i 16 bit solo sugli ultimi step dopo l'approvazione.
+
+Sulla carta sembra il compromesso perfetto tra velocità e qualità; tutto il resto del paper serve a mettere alla prova questa intuizione isolando le variabili.
+
+### Nota · pagina 2
+
+> Schedule and Solver Confounds Dominate Drift; HighShift Precision Remains Inconclusive: Across our orthogonal 5-arm factorial (n = 6), pure flow-shift (shift 3/1.5 → 12/3) reproduces 51.3%–78.8% of total unaligned LPIPS drift (t p ≤ 0.0105) and pure solver (Euler → res_multistep) adds 12.7%–33.1% (t p ≤ 0.0143), whereas pure weight precision contributes only 7.0%–15.6%. Unlike the tightly bounded null at shift 3/1.5, precision at shift 12/3 (n = 6) is statistically inconclusive (CLIP-IQA 95% CI [−0.0405, +0.0832] at t ∗ = 0.6), and an exploratory t ∗ = 0.6 CLIP-IQA jump (+0.0333, unadjusted t p = 0.0295) emerges only under BF16, indicating a potential shift×precision interaction rather than a pure shift main effect.
+
+All'inizio sembrava che i 16 bit rendessero l'immagine più ricca negli ultimi step. In realtà i due motori stavano usando contemporaneamente `flow-shift` e `solver` diversi.
+
+Appena li separi in modo ortogonale, il grosso del cambiamento viene dallo schedule e dall'integratore, non dai bit — e a `shift 12/3` con `n=6` l'effetto dei bit resta ancora troppo rumoroso per trarre conclusioni nette.
+
+### Nota · pagina 2
+
+> The open-source sfumato-ai/tela engine [12] combines RMS SmoothQuant, Full-Hessian rank-32 HSVDQ UANT , and Hadamard-GPTQ to deliver self-contained 4-bit MiniMax-H3 checkpoints executing natively via W4A8 on Hopper/Blackwell GPUs.
+
+È importante capire perché il 4-bit qui non crolla come un arrotondamento ingenuo:
+
+SmoothQuant bilancia le attivazioni, la rotazione di Walsh-Hadamard distribuisce gli outlier, e `HSVDQuant` assorbe le direzioni più critiche in un piccolo ramo low-rank ad alta precisione prima di applicare GPTQ.
+
+È una logica molto vicina a quella vista con LoRA: poche direzioni spiegano quasi tutta la varianza problematica.
+
+### Nota · pagina 3
+
+> Inside the sampler, αu audio latents are carried on the video sigma grid by scaling clean audio by S = shift v /shift a . Because σ a and σ v share the underlying base time u, the carrying ratio satisfies the exact algebraic identity: σ a (1 − σ v ) (1) · S ≡ 1 − σ a . σ v When re-noising from an unscaled clean latent estimate ẑ 0 = 0 , ẑ 0 ) at target video sigma σ v , multiplying ẑ 0 by the ∗ (ẑ vid aud aud aud,car target engine’s S ref , injecting Gaussian noise z̃ σ v ∗ = (1 − + σ v ∗ ϵ a , and un-carrying by σ a ∗ /σ v ∗ before DiT atσ v ∗ )S ref ẑ aud 0 tention recovers the exact target audio path (1−σ a ∗ )ẑ aud ∗ 0 +σ a ϵ a regardless of the drafting engine’s shift ratio.
+
+Questo è il passaggio matematico che rende possibile il ponte cross-engine.
+
+In MiniMax-H3 audio e video hanno due griglie sigma diverse, ma viaggiano sullo stesso tempo base `u` grazie a un fattore di trasporto `S = shift_v / shift_a`.
+
+Dividendo via `S` quando esportiamo `x0` in `float32` (appena 13.7 MB) e riapplicando il fattore del secondo motore in ingresso, possiamo cambiare runtime a metà generazione senza distorcere i rapporti tra audio e video.
+
+### Nota · pagina 3
+
+> Prior to denoising tests, a 0-step cross-engine VAE parity check (C0) on P01 (1280 × 768, 124 frames, 32.06 s, 12.02 GB RAM) decodes the identical x0.safetensors in both engines with zero DiT steps, achieving video SSIM = 0.980 (0.9798), PSNR = 40.89 dB, LPIPS = 0.0136, temporal consistency 0.9946, and stereo audio onset correlation 0.9998 (LSD 2.64 dB, stereo balance error 0.0022 dB). This verifies nearlossless, high-fidelity cross-engine tensor geometry, channel normalization, and dual-stream scaling.
+
+Prima di lanciare qualsiasi esperimento di denoising serviva una prova a zero step.
+
+Decodificare lo stesso file `x0.safetensors` nei due motori dà `SSIM 0.980`, `PSNR 40.89 dB` e correlazione degli onset audio `0.9998`: significa che se poi vedremo differenze tra i due bracci, non dipenderanno da bug di geometria o normalizzazione nel ponte.
+
+### Nota · pagina 4
+
+> shift v = 3.0, shift a = 1.5 (S = 2.0) under Euler linear integration, producing handoff sigmas σ v ∈ {0.429, 0.667, 0.818} and σ a ∈ {0.273, 0.500, 0.692} at t ∗ ∈ {0.2, 0.4, 0.6} (5, 10, and 15 remaining steps).
+
+Questo è il dettaglio nascosto che avrebbe invalidato tutto il confronto: il `--shift 6/3` di `Tela` equivale esattamente a `shift_v=3.0, shift_a=1.5` in ComfyUI (un fattore 2×).
+
+Se confronti i due motori con i loro default, a parità di `t* = 0.2` uno inietta `σ_v = 0.429` di rumore e l'altro `0.750`. Non stai più confrontando 4 bit vs 16 bit, ma due livelli di rumore completamente diversi.
+
+### Nota · pagina 4
+
+> A frequent misconception when deploying 30B-class video transformers on unified-memory accelerators (273 GB/s LPDDR5X on GB10) is to assume inference is weightbandwidth limited by analogy to batch-1 autoregressive LLM decoding. A first-order analytical roofline estimate grounded in exact on-disk checkpoint parameter counts refutes this assumption for long-sequence 3D-DiTs. At 1280 × 768 and 124 frames, MiniMax-H3 processes L = 36,000 packed spatiotemporal and audio tokens simultaneously across 50 DiT blocks. From our safetensors header audit, the per-token linear projections (qkv_gate, attn_out, mlp_in, mlp_out) comprise exactly 19.268B parameters (95.80% of the 20.111B pruned checkpoint, excluding non-block embeddings and per-step AdaLN projections). Neglecting attention and elementwise overheads, one forward pass of these linear GEMMs executes: FLOPs GEMM ≈ 2 × (19.268 × 10 9 ) × 36,000 = 1.387 × 10 15 FLOPs (1.387 PFLOP). (2) On GB10 silicon, Tela’s L0 micro-benchmark measures 182.6 TOPS sustained INT8 linear throughput (fc1) and 228 GB/s memory bandwidth (83.6% of the 273 GB/s peak). At 182.6 TOPS, executing 1.387 PFLOP requires ≈ 7.60 s of Tensor Core compute—closely tracking our live TensorFold INT8 tf_h3_spent measurement of 9.87 s across all linear GEMMs (54.2% of the 18.20 s steady pass, alongside 7.28 s / 40.0% attention and 1.06 s / 5.8% norms and quantization). By contrast, streaming the entire 21.2 GB INT8 weight set once from 273 GB/s LPDDR5X requires only: 21.2 GB = 0.078 s (78 ms) ≪ 9.87 s.
+
+Qui sfatiamo un riflesso condizionato portato dagli LLM.
+
+Quando generi testo token per token in batch-1 sei limitato dalla banda memoria (`273 GB/s` su Spark). Ma su un video `1280×768` il DiT processa `36.000` token tutti insieme: leggere `21.2 GB` di pesi richiede `78 ms`, mentre le moltiplicazioni nei Tensor Core durano quasi `10 secondi`.
+
+Quindi siamo profondamente compute-bound: i bit contano soprattutto perché sbloccano Tensor Core `s8` da `2×` throughput rispetto a `BF16`.
+
+### Nota · pagina 5
+
+> We also note a Blackwell ISA constraint verified via cuobjdump and L0 benchmarks: integer mma.sync.m16n8k64.s4.s4 (W4A4) lacks native SASS on sm_90+ and is PTXAS-emulated at 25.9 TOPS (∼ 10× slower than s8 MMA), making W4A8 the fastest integer path on GB10 today.
+
+Una scoperta puramente hardware su GB10 (`sm_121`): l'istruzione intera `INT4×INT4` (`W4A4`) non ha SASS nativo su queste architetture e viene emulata via PTXAS a soli `25.9 TOPS` (~10× più lenta di `INT8`).
+
+Ecco perché oggi su Spark la configurazione sensata è `W4A8` (pesi a 4 bit in RAM, calcolo in `s8`), in attesa di sfruttare `NVFP4` nativo.
+
+### Nota · pagina 5
+
+> Crucially, unlike the full 25-step baseline (Q1), native-resolution IQA-Nat5 during partial refinement from 8-step W4A8 drafts also shows zero detectable BF16 advantage: deltas are +0.0034 [−0.0075, +0.0142] (t p = 0.513), −0.0012 [−0.0143, +0.0120] (t p = 0.850), and −0.0097 [−0.0316, +0.0122] (t p = 0.349).
+
+Mettere insieme Q1 e Q2 chiarisce tutta la storia.
+
+A 25 step pieni `IQA-Nat5` vede un vantaggio netto del render `BF16` su quello `W4A8` (`+0.0745`, `p = 0.0083`), quindi il micro-dettaglio mancante non era un'illusione. Ma una volta generato il draft a 8 step, né `W4A8` né `BF16` spostano più `IQA-Nat5` (`0.2915` resta fermo).
+
+### Nota · pagina 5
+
+> Notably, this inter-arm distance (0.0563) is comparable in magnitude to each refiner’s distance from the draft (0.0580 and 0.0620), indicating that the two refiners are not pixelwise near-identical; because Tela and ComfyUI draw independent Gaussian noise realizations (ϵ v , ϵ a ) during re-noising and no same-arm different-noise-seed floor was run, this direct distance conflates weight-precision divergence with independent re-noising RNG draws.
+
+Questa è una precisazione importante di onestà sperimentale.
+
+I due refine distano tra loro `0.0563` di LPIPS — quasi quanto ciascuno dista dal draft (`0.058–0.062`) — quindi non producono frame quasi identici. Il motivo è che `Tela` (RNG C++/CUDA) e ComfyUI (RNG PyTorch) estraggono rumore Gaussiano indipendente al re-noising: senza un test stesso-motore con seed di rumore diverso, quella distanza mescola bit e RNG.
+
+### Nota · pagina 7
+
+> Table 3 and Figure 2 orthogonally separate weight precision, flow-shift, and ODE solver across all five arms on Seed 1 (n = 6):
+
+Questo blocco separa finalmente i tre fattori che all'inizio erano mescolati:
+
+- **Flow-shift** (`3/1.5 → 12/3`): guida il `51%–79%` del drift visivo rispetto alla bozza.
+- **Solver** (`Euler → res_multistep`): aggiunge un altro `13%–33%`.
+- **Precisione** (`W4A8 → BF16`): a `shift 3/1.5` è un null delimitato (`n=12`), mentre a `shift 12/3` (`n=6`) l'intervallo è ancora largo e il salto `CLIP-IQA` resta esplorativo.
+
+### Nota · pagina 7
+
+> In MiniMax-H3 at 1280 × 768 (124 frames), stereo audio tokens constitute only ∼1.15% of the joint sequence (414 audio rows out of 36,000 packed rows). To measure whether audio and video diverge symmetrically under low-step/low-bit approximation, we aligned intermediate unscaled latent trajectories across all six Seed 1 prompts (P01–P06) on matched base flow times t v ∈ [1.0, 0.0] between an exploratory Track A 8-step FastH3 INT8 draft (ComfyUI TensorFold, 21.2 GB weights, 80% VSA sparsity, shift v = 10.0, shift a = 3.0) and 25-step FL2VA BF16 trajectories (shift v = 12.0, shift a = 3.0; Figure 3).
+
+L'audio occupa appena l'1,15% dei token totali (`414` su `36.000`), ma sui prompt con parlato o rumore ambientale a banda larga (`P04` bosco/torrente, `P01` dialogo) diverge fino a `2.15×` più veloce del video durante il denoising.
+
+Provare a compensare forzando dall'esterno uno shift audio asimmetrico (`A6`) manda fuori distribuzione la tabella `adaln_t_table` e fa collassare l'audio a `-27.78 dBFS`.
+
+### Nota · pagina 9
+
+> To verify that our native-crop IQA-Nat5 metric does not share this failure mode, we perturbed all six Seed 1 A1 1280 × 768 clips (240 native 224 × 224 crops/condition) with additive i.i.d. Gaussian noise (σ ∈ {5, 15, 30}) and Gaussian blur (σ ∈ {1.0, 2.0, 4.0}). Under additive noise, Laplacian variance explodes 22.5× (300.7 → 513.7 → 2080.6 → 6767.6), whereas IQA-Nat5 drops monotonically (0.3440 → 0.2829 → 0.1783 → 0.1250), confirming strong resistance to noise false positives. Under mild blur (σ = 1.0), IQA-Nat5 drops appropriately (0.3440 → 0.3052, −0.0388), while severe blur (σ ≥ 2.0, Laplacian ≤ 6.06) causes IQA-Nat5 to rebound slightly (0.3672, 0.3654) because extreme high-frequency smoothing triggers CLIP-IQA’s "Clean photo" pole over "Noisy photo".
+
+Due lezioni durevoli sulle metriche nei modelli generativi:
+
+1. Con fasi scorrelate, l'SNR della waveform premia il silenzio (`~0 dB`) più di un parlato sano (`~-3 dB`).
+2. La varianza Laplaciana esplode di `22.5×` aggiungendo rumore Gaussiano, mentre `IQA-Nat5` crolla monotonicamente (`0.344 → 0.125`) — ma risale con blur severo (`σ ≥ 2`) scambiando la perdita di grana per immagine 'pulita'.
+
+### Nota · pagina 11
+
+> This decomposition highlights a broader systems lesson: weightand-activation precision (W4A8 vs. BF16, ∼ 2×/step) is a comparatively modest drafting lever next to step-count distillation (∼ 3×: 8 vs. 25 steps) and spatial resolution reduction (≥ 4×: 480p drafting followed by 3D latent upscaling to 768p).
+
+La sintesi pratica più utile per chi costruisce un prodotto reale.
+
+Se l'utente scarta il 70% delle bozze prima di approvarne una, l'83% del tempo totale di sessione se ne va nel loop di drafting, non nel refine.
+
+Quindi passare da 16 a 4 bit (`~2×`) è solo il punto di partenza: la vera leva interattiva sta nel ridurre gli step della bozza (`~3×`) e la risoluzione iniziale (`≥4×`).
