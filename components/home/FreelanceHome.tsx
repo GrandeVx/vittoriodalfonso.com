@@ -1,24 +1,37 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Instrument_Serif } from "next/font/google";
 import type { Locale } from "@/i18n-config";
 
 const bookingUrl = "https://cal.com/vittorio-d-alfonso-yqemdp/30min";
+const accent = Instrument_Serif({
+  weight: "400",
+  style: "italic",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 const copy = {
   it: {
     hello: "Ciao, sono Vittorio.",
     headline: "Creo progetti digitali con persone curiose.",
-    intro:
-      "Ho iniziato a lavorare come sviluppatore mentre studiavo Informatica a Salerno, e non ho più smesso. Ho progettato e costruito ",
+    opening: "Scrivo codice ",
+    openingAccent: "da quando ero piccolo",
+    openingEnd: ", e non ho più smesso.",
+    fireFeedLead: "Per un cliente ho costruito ",
     fireFeed:
-      ", la piattaforma che porta i cataloghi dei venditori online su Amazon, eBay, Shopify, Temu e altri marketplace, e ne gestisce ordini e spedizioni con i corrieri. Ho costruito anche la piattaforma di ",
+      ", una piattaforma che toglie ai venditori online il lavoro più pesante: cataloghi, ordini e spedizioni su Amazon e sugli altri marketplace, gestiti da un unico posto.",
+    koalaLead: "Ho seguito lo sviluppo della piattaforma di ",
     koala:
-      " per le comunità energetiche, dove prima di scrivere codice ho dovuto capire come funziona il mercato dell’energia. Da studente sono diventato coautore di un ",
-    paper:
-      ", e ho comprato un piccolo supercomputer per far girare l’AI in camera mia. Con un socio designer sto costruendo ",
-    balance:
-      ": non tutto è andato come speravamo, ma ci stiamo ancora provando. Racconto tutto quello che imparo su ",
-    paperLink: "paper sui numeri primi gemelli",
+      " per le comunità energetiche, e lì ho capito che la parte difficile non era il codice, ma ",
+    koalaAccent: "il mercato dell’energia",
+    balanceLead:
+      "Ho comprato un piccolo supercomputer per far girare l’AI in camera mia. Con un socio sto costruendo ",
+    balance: ": non tutto è andato come speravamo, ma ",
+    balanceAccent: "ci stiamo ancora provando",
+    youtubeLead: "Racconto ",
+    youtubeAccent: "tutto",
+    youtubeEnd: " quello che imparo su ",
     closing:
       "Oggi, con Metrica, costruisco software per chi vuole qualcuno che parta dal problema.",
     bookingLabel: "Lavoriamo insieme",
@@ -33,17 +46,23 @@ const copy = {
   en: {
     hello: "Hey, I’m Vittorio.",
     headline: "I build cool digital projects with curious people.",
-    intro:
-      "I started working as a developer while studying Computer Science in Salerno, and never stopped. I designed and built ",
+    opening: "I’ve been writing code ",
+    openingAccent: "since I was a kid",
+    openingEnd: ", and I never stopped.",
+    fireFeedLead: "For a client I built ",
     fireFeed:
-      ", a platform that takes online sellers’ catalogs to Amazon, eBay, Shopify, Temu and other marketplaces, and handles their orders and shipping with carriers. I also built ",
+      ", a platform that takes the heavy lifting off online sellers: catalogs, orders and shipping across Amazon and other marketplaces, all run from one place.",
+    koalaLead: "I led the development of ",
     koala:
-      "’s platform for energy communities, where I had to understand how the energy market works before writing a line of code. As a student I co-authored a ",
-    paper:
-      ", and I bought a small supercomputer to run AI in my bedroom. With a designer partner I’m building ",
-    balance:
-      ": not everything has gone the way we hoped, but we’re still trying. I share everything I learn on ",
-    paperLink: "paper on twin primes",
+      "’s platform for energy communities, and learned that the hard part wasn’t the code. It was ",
+    koalaAccent: "the energy market",
+    balanceLead:
+      "I bought a small supercomputer to run AI in my bedroom. With a partner I’m building ",
+    balance: ": not everything has gone the way we hoped, but ",
+    balanceAccent: "we’re still trying",
+    youtubeLead: "I share ",
+    youtubeAccent: "everything",
+    youtubeEnd: " I learn on ",
     closing:
       "Today, through Metrica, I build software for people who want someone who starts from the problem.",
     bookingLabel: "Let’s work together",
@@ -133,7 +152,14 @@ export default function FreelanceHome({ lang }: { lang: Locale }) {
         aria-label={lang === "it" ? "Su di me" : "About me"}
       >
         <p className="text-pretty text-lg leading-[1.6] -tracking-wide md:text-[1.35rem]">
-          {content.intro}
+          {content.opening}
+          <em className={`${accent.className} text-[1.13em] text-primary`}>
+            {content.openingAccent}
+          </em>
+          {content.openingEnd}
+        </p>
+        <p className="mt-5 text-pretty text-lg leading-[1.6] -tracking-wide md:text-[1.35rem]">
+          {content.fireFeedLead}
           <a
             href="https://fire-feed.com"
             target="_blank"
@@ -152,6 +178,9 @@ export default function FreelanceHome({ lang }: { lang: Locale }) {
             FireFeed
           </a>
           {content.fireFeed}
+        </p>
+        <p className="mt-5 text-pretty text-lg leading-[1.6] -tracking-wide md:text-[1.35rem]">
+          {content.koalaLead}
           <a
             href="https://koala.it"
             target="_blank"
@@ -170,29 +199,37 @@ export default function FreelanceHome({ lang }: { lang: Locale }) {
             Koala
           </a>
           {content.koala}
-          <Link
-            href={`/${lang}/project/PrimeNumberResearch`}
-            className="font-medium text-primary hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
-          >
-            {content.paperLink}
-          </Link>
-          {content.paper}
+          <em className={`${accent.className} text-[1.13em] text-primary`}>
+            {content.koalaAccent}
+          </em>
+          .
+        </p>
+        <p className="mt-5 text-pretty text-lg leading-[1.6] -tracking-wide md:text-[1.35rem]">
+          {content.balanceLead}
           <Link
             href={`/${lang}/project/Balance`}
-            className="inline-flex items-center gap-1 align-[-0.15em] font-medium leading-none text-primary hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
+            className="inline-flex items-center rounded-md bg-[#10131b] px-2 py-1 align-[-0.2em] hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selected"
           >
-            <span className="inline-flex size-6 items-center justify-center rounded-md bg-[#0d6dfd]">
-              <Image
-                src="/assets/freelance/balance.png"
-                alt=""
-                width={20}
-                height={20}
-                className="size-5 object-contain"
-              />
-            </span>
-            Balance
+            <Image
+              src="/assets/freelance/balance-wordmark.png"
+              alt="Balance"
+              width={124}
+              height={16}
+              className="h-4 w-auto"
+            />
           </Link>
           {content.balance}
+          <em className={`${accent.className} text-[1.13em] text-primary`}>
+            {content.balanceAccent}
+          </em>
+          .
+        </p>
+        <p className="mt-5 text-pretty text-lg leading-[1.6] -tracking-wide md:text-[1.35rem]">
+          {content.youtubeLead}
+          <em className={`${accent.className} text-[1.13em] text-primary`}>
+            {content.youtubeAccent}
+          </em>
+          {content.youtubeEnd}
           <a
             href="https://www.youtube.com/@vittodal"
             target="_blank"
