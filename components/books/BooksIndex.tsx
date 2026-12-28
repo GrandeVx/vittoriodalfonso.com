@@ -33,6 +33,7 @@ function coverSourceName(book: Book) {
   if (source.includes("mondolibro.de")) return "MondoLibro";
   if (source.includes("hoepli.it")) return "Hoepli";
   if (source.includes("feltrinellieditore.it")) return "Feltrinelli";
+  if (source.includes("ibs.it")) return "IBS";
   if (source.includes("books.google.com")) return "Google Books";
   return "Open Library";
 }
