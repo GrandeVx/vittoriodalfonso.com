@@ -837,7 +837,7 @@ export const books: Book[] = [
   {
     photoPosition: 61,
     title: "Steve Jobs. Stay Hungry, Stay Foolish",
-    author: "Alessio Ribaudo (a cura di)",
+    author: "Alessio Ribaudo",
     readYear: 2026,
     yearEstimated: false,
     cover: {
@@ -851,8 +851,8 @@ export const books: Book[] = [
     author: "Lucio Anneo Seneca",
     readStatus: "in-progress",
     comment: {
-      it: "Mi è stato regalato per Natale 2026 da una persona molto speciale. Chissà quanto sono ossessionato dalla vita.",
-      en: "It was a gift for Christmas 2026 from someone very special. I wonder how obsessed with life I am.",
+      it: "Mi è stato regalato per Natale 2026 da una persona molto speciale che sa quanto sono ossessionato dalla vita.",
+      en: "It was a gift for Christmas 2026 from someone very special who knows how obsessed with life I am.",
     },
     readYear: 2026,
     yearEstimated: false,
